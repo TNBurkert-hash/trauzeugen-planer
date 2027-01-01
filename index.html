@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trauzeugen-Planer</title>
+<meta name="description" content="Kostenloser Planer für Trauzeuginnen und Trauzeugen: Checkliste, JGA, Ablauf, Rede, Packlisten und Budget. Ohne Anmeldung, die Daten bleiben auf deinem Gerät.">
+<meta name="theme-color" content="#431f31"><meta name="apple-mobile-web-app-title" content="Trauzeugen">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Figtree;src:url(figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(playfair-display-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{--bg:#431f31;--ink:#fbeae7;--soft:#2a1b22;--mute:#cfa9b3;--line:#6a4053;--act:#dc90a8;--onact:#2a1019;--hot:#ffb08f;--gold:#d6b966}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-variant-numeric:lining-nums;font-family:"Playfair Display",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,7vw,56px);overflow-wrap:anywhere}h2{font-size:28px}h3{font-size:17px;margin:26px 0 6px}p{margin:0;max-width:66ch}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:10px;padding:8px 16px;background:var(--soft);font-weight:600;cursor:pointer}
+button.p{background:var(--act);color:var(--onact)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+main{max-width:1100px;margin:auto;padding:calc(20px + env(safe-area-inset-top)) 18px calc(130px + env(safe-area-inset-bottom))}
+.more{margin-top:44px;border-top:1px solid var(--line);padding-top:24px}.more p{color:var(--mute);margin:6px 0 14px}.more a{color:var(--mute);display:inline-block;padding:10px 18px 10px 0}.tip{background:var(--soft);border-radius:20px;padding:18px 20px;margin:0 0 20px}.tip button{margin-top:12px}
+nav{position:fixed;inset:auto 0 0;z-index:3;padding-bottom:env(safe-area-inset-bottom);background:var(--soft);border-top:1px solid var(--line)}
+nav div{max-width:760px;margin:auto;display:grid;grid-template-columns:repeat(6,auto);justify-content:space-between;padding:0 8px}
+nav a{padding:10px 2px 14px;text-align:center;color:var(--mute);text-decoration:none;font-weight:500;font-size:13px}
+nav svg{display:block;width:26px;height:26px;margin:0 auto 3px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+nav a[aria-current]{color:var(--act)}nav a[aria-current] svg{fill:currentColor}nav a[aria-current] .o{fill:none}
+.hero{display:grid;gap:26px;align-items:center;text-align:center}.hero img{display:block;width:100%;border-radius:34px;aspect-ratio:3/2;object-fit:cover}
+.hero .role{color:var(--gold);letter-spacing:.2em;text-transform:uppercase;font-weight:600;font-size:15px;margin:0 auto}
+.hero h1{margin:8px 0 14px}.hero p{color:var(--mute);margin:0 auto 18px;font-size:17px}.hero .big{font-size:76px;color:var(--act)}
+.hero button{border-radius:30px;padding:12px 24px}.hero .lk{display:block;margin:8px auto 0;background:none;text-decoration:underline;color:var(--mute);font-weight:500}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:30px 0}
+.tiles a{background:var(--soft);border-radius:26px;padding:22px 6px;text-align:center;color:var(--mute);text-decoration:none;font-size:14px}
+.tiles .big{color:var(--act);font-size:clamp(20px,5.6vw,34px);margin-bottom:8px;line-height:34px}
+@media(min-width:680px){.hero{grid-template-columns:1.1fr 1fr}}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:10px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:8px 48px}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line);min-height:56px}
+li input{appearance:none;flex:none;width:28px;height:28px;margin:8px;border:2px solid var(--act);border-radius:50%;cursor:pointer}
+li input:checked{background:var(--act);box-shadow:inset 0 0 0 4px var(--bg)}
+li button{flex:1;background:none;text-align:left;padding:9px 0;font-weight:500;display:flex;justify-content:space-between;gap:12px;align-items:center;border-radius:4px;overflow-wrap:anywhere}
+li small{display:block;color:var(--mute);font-size:14px;font-weight:400}
+li b{flex:none;font-weight:600;font-variant-numeric:tabular-nums}li .t{width:52px;order:-1}
+.done span{text-decoration:line-through;color:var(--mute)}.late{color:var(--hot)!important;font-weight:600!important}
+.empty{background:var(--soft);padding:26px;border-radius:14px;margin-top:12px}.empty .acts{margin-top:16px}.empty button:not(.p){background:var(--bg)}
+.bar{height:10px;background:var(--soft);border-radius:9px;overflow:hidden;margin:6px 0 10px}.bar i{display:block;height:100%;background:var(--act)}
+.sum{display:flex;flex-wrap:wrap;gap:14px 44px;margin:16px 0}.sum .big{font-size:36px}.sum div{color:var(--mute);font-size:15px}.sum .big{color:var(--ink)}
+#txt{width:100%;min-height:46vh;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:18px;font-size:18px;line-height:1.65;resize:vertical;margin-top:12px}
+dialog{border:0;border-radius:16px;background:var(--bg);color:var(--ink);width:min(460px,calc(100vw - 24px));padding:24px;max-height:92vh;overflow:auto}
+dialog::backdrop{background:#21050fb8}
+label{display:block;font-weight:600;font-size:15px;margin-top:14px}
+label input,label select,label textarea{display:block;width:100%;min-height:46px;margin-top:5px;padding:10px 12px;font-size:16px;font-weight:400;border:1px solid var(--mute);border-radius:10px;background:var(--bg)}
+dialog .acts{margin-top:22px}#err{color:var(--hot);margin-top:12px}
+#toast{position:fixed;left:50%;bottom:calc(92px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 10px 8px 18px;border-radius:12px;display:flex;gap:12px;align-items:center;z-index:9;width:max-content;max-width:calc(100vw - 24px)}
+#toast[hidden]{display:none}#toast button{background:none;text-decoration:underline}
+#note{background:var(--soft);padding:12px 20px;text-align:center}#note p{margin:auto}
+</style></head><body>
+<nav aria-label="Bereiche"><div id="nav"></div></nav>
+<div id="note" role="status" hidden></div>
+<main id="main"></main>
+<dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate><h2 id="dt"></h2><div id="fields"></div><p id="err" role="alert"></p><div class="acts"><button class="p" id="save">Speichern</button><button type="button" id="cancel">Abbrechen</button><button type="button" id="del">Löschen</button></div></form></dialog>
+<input type="file" id="file" accept=".json,application/json" hidden>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="undo">Rückgängig</button></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const TABS=[['start','Start','<path d="M4 11L12 4L20 11V20H14V14H10V20H4Z"/>'],['aufgaben','Aufgaben','<path class="o" d="M4 13L9 18L20 6"/>'],['jga','JGA','<path d="M7 4H17L16 10C15 14 9 14 8 10Z"/><path class="o" d="M12 13V20M8 20H16"/>'],['hochzeit','Hochzeit','<path d="M12 20C2 13 3 5 8 5C10 5 12 7 12 8C12 7 14 5 16 5C21 5 22 13 12 20Z"/>'],['listen','Listen','<path class="o" d="M4 6H20M4 12H20M4 18H13"/>'],['budget','Budget','<path class="o" d="M4 6H20V19H4ZM4 10H20M15 15H16"/>']];
+const LISTS={'Notfallset':['Nähzeug und Sicherheitsnadeln','Pflaster und Blasenpflaster','Taschentücher','Kopfschmerztabletten','Deo','Haarnadeln und Haarspray','Fleckenstift','Snacks und Wasser','Ladekabel'],'Mitnehmen zur Trauung':['Ringe','Ausweis','Rede, ausgedruckt','Geschenk und Karte','Bargeld','Telefonliste'],'JGA-Packliste':['Tickets und Buchungen','Überraschung oder Kostüm','Musikbox','Getränke und Snacks','Kleine Spiele']};
+const CAT=['Organisation','JGA','Outfit','Rede und Spiele','Hochzeitstag'];
+const K={
+main:{n:'Angaben',f:[['me','Dein Name'],['role','Deine Rolle',['Trauzeugin','Trauzeuge','Trauzeug*in']],['names','Namen des Brautpaars'],['date','Datum der Hochzeit','date'],['place','Ort']]},
+task:{n:'Aufgabe',f:[['title','Was ist zu tun?','text',1],['due','Fällig am','date'],['cat','Bereich',CAT],['who','Wer kümmert sich?'],['note','Notiz','area']]},
+plan:{n:'JGA und Budget',f:[['date','Datum','date'],['place','Ort und Treffpunkt'],['idea','Programm','area'],['limit','Budget pro Person in €','money'],['total','Gesamtbudget in €','money']]},
+guest:{n:'Person',f:[['title','Name','text',1],['status','Status',['Offen','Dabei','Abgesagt']],['phone','Telefon','tel'],['note','Notiz, z. B. Allergien','area']]},
+cost:{n:'Ausgabe',f:[['title','Wofür?','text',1],['amount','Betrag in €','money',1],['payer','Wer hat bezahlt?','payer',1]]},
+step:{n:'Programmpunkt',f:[['time','Uhrzeit','time',1],['title','Was passiert?','text',1],['who','Wer ist zuständig?'],['place','Ort'],['note','Notiz','area']]},
+item:{n:'Listeneintrag',f:[['title','Was?','text',1],['list','Auf welche Liste?','list',1]]},
+contact:{n:'Kontakt',f:[['title','Name','text',1],['role','Rolle, z. B. Fotograf'],['phone','Telefon','tel']]}};
+// Vorlage: Tage vor der Hochzeit, Aufgabe, Bereich
+const TPL=[[180,'Mit dem Brautpaar klären, was es sich von mir wünscht',0],[170,'Gästeliste für den JGA abstimmen',1],[160,'JGA-Termin mit allen abstimmen',1],[130,'JGA-Budget pro Person festlegen',1],[120,'Unterkunft und Programm für den JGA buchen',1],[120,'Eigenes Outfit mit dem Farbkonzept abstimmen',2],[90,'Geschichten und Anekdoten für die Rede sammeln',3],[75,'Spiele und Beiträge der Gäste koordinieren',3],[60,'Geschenk mit Freunden organisieren',0],[45,'JGA-Einkäufe und Anreise klären',1],[42,'Erste Fassung der Rede schreiben',3],[30,'Prüfen, ob mein Ausweis für die Trauung gültig ist',0],[28,'Outfit anprobieren und ändern lassen',2],[21,'Ablauf mit Location und Dienstleistern durchgehen',4],[14,'Rede laut üben und kürzen',3],[7,'Notfallset packen: Nähzeug, Pflaster, Taschentücher, Snacks',4],[3,'Ablauf und Telefonnummern an alle Helfer schicken',4],[1,'Ringe übernehmen und sicher verstauen',4],[1,'Ausweis, Rede und Ladekabel einpacken',4],[-2,'Geschenke, Deko und Leihsachen zurückbringen',4]];
+const OUT=`Begrüßung: Wer bin ich, und woher kenne ich euch?\n\n\nEine Geschichte, die zeigt, wer du bist:\n\n\nDer Moment, als ich wusste, dass ihr zusammengehört:\n\n\nWas ich an euch als Paar bewundere:\n\n\nMein Wunsch für eure Ehe:\n\n\nAnstoßen: Bitte erhebt mit mir das Glas auf …`;
+let db=null,ready=false,all={},tab='start',filter='offen',ed=null,back=null,tid,draft=null,stimer,saving=false,t0=0,el=0,tick;
+const main=()=>all._main||{},list=k=>Object.values(all).filter(x=>x.kind===k);
+const eur=c=>(c/100).toLocaleString('de-DE',{style:'currency',currency:'EUR'});
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const D=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fd=s=>D(s).toLocaleDateString('de-DE',{day:'numeric',month:'short',year:'numeric'});
+const days=s=>Math.round((D(s)-D(iso(new Date())))/864e5);
+const tel=p=>p?esc(p):'';
+function toast(m,u){clearTimeout(tid);back=u;$('tt').textContent=m;$('undo').hidden=!u;$('toast').hidden=false;tid=setTimeout(()=>$('toast').hidden=true,u?8000:4500)}
+const canSave=()=>{if(ready)return true;toast(db?'Die Daten werden noch geladen.':'Speichern ist gerade nicht möglich.');return false};
+async function write(fn){try{await fn();return true}catch(e){toast(e.code==='invalid_argument'?'Du darfst hier nur lesen.':'Nicht gespeichert. Bitte versuch es noch einmal.');return false}}
+const ref=id=>db.doc('items/'+id),strip=({id,...x})=>x;
+const chk=x=>`<input type="checkbox" id="c-${esc(x.id)}" data-check="${esc(x.id)}" aria-label="${esc(x.title)} erledigt" ${x.done?'checked':''}>`;
+const task=x=>{const late=x.due&&!x.done&&days(x.due)<0;return row(x,[x.due&&`<span class="${late?'late':''}">${late?'Überfällig seit':'Bis'} ${fd(x.due)}</span>`,esc(x.who),esc(x.note)].filter(Boolean).join(' · '),'',chk(x),x.done?'done':'')};
+const empty=(t,b)=>`<div class="empty"><p>${t}</p><div class="acts">${b}</div></div>`;
+const add=(k,t,p)=>`<button ${p?'class="p"':''} data-add="${k}" id="add-${k}${p?'':'2'}">${t}</button>`;
+const row=(x,sub,r='',pre='',cls='')=>`<li class="${cls}">${pre}<button data-edit="${esc(x.id)}" id="e-${esc(x.id)}"><span>${esc(x.title)}${sub?`<small>${sub}</small>`:''}</span>${r}</button></li>`;
+const join=(...a)=>a.filter(Boolean).map(esc).join(' · ');
+const due=(n,m)=>{if(!m)return'';const d=D(m),t=iso(new Date());d.setDate(d.getDate()-n);const x=iso(d);return x<t&&m>=t?t:x};
+const V={
+start(){const m=main(),n=m.date?days(m.date):null,t=list('task').filter(x=>!x.done).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9')),g=list('guest'),sum=list('cost').reduce((s,x)=>s+x.amount,0),tot=all._plan?.total;
+ return tip()+`<div class="hero"><img src="blumen.svg" alt="Gezeichneter Brautstrauß mit Rosen und Eukalyptus"><div><p class="role">${esc(m.role||'Trauzeugen-Planer')}</p><h1>${esc(m.me||'Willkommen')}</h1>${n===null?`<p>Das Hochzeitsdatum steht noch nicht fest. Sobald du es einträgst, zählt die App die Tage herunter.</p><button class="p" id="setup" data-do="setup">Datum eintragen</button><button class="lk" id="setup2" data-do="setup">Angaben ändern</button>`:`<div class="big">${n===0?'Heute':Math.abs(n)}</div><p>${n===0?'wird geheiratet':(Math.abs(n)===1?'Tag ':'Tage ')+(n>0?'bis zur Hochzeit':'verheiratet')}${m.names?'<br>'+esc(m.names):''}<br>${join(fd(m.date),m.place)}</p><button class="lk" id="setup" data-do="setup">Angaben ändern</button>`}</div></div>
+ <div class="tiles"><a href="#aufgaben"><div class="big">${t.length}</div>${t.length===1?'Aufgabe':'Aufgaben'} offen</a><a href="#jga"><div class="big">${g.filter(x=>x.status==='Dabei').length}/${g.length}</div>beim JGA dabei</a><a href="#budget"><div class="big">${((tot||sum)/100).toLocaleString('de-DE',{maximumFractionDigits:0})} €</div>${tot?'Budget':'ausgegeben'}</a></div>
+ <h2>Als Nächstes</h2>${t.length?`<ul>${t.slice(0,3).map(task).join('')}</ul>`:empty('Hol dir die fertige Checkliste mit typischen Aufgaben für Trauzeugen.','<button class="p" data-do="tpl">Checkliste übernehmen</button>')}`+more()},
+listen(){const a=list('item').sort((x,y)=>x.title.localeCompare(y.title)),n=[...new Set(a.map(x=>x.list))].sort(),miss=Object.keys(LISTS).filter(l=>!n.includes(l));
+ return`<div class="top"><h2>Listen</h2>${add('item','Eintrag hinzufügen',1)}</div>${miss.length?`<p>Fertige Listen zum Übernehmen:</p><div class="acts" style="margin-top:10px">${miss.map(l=>`<button data-do="lst" data-l="${l}">${l}</button>`).join('')}</div>`:''}<div class="cols">${n.map(l=>{const i=a.filter(x=>x.list===l);return`<section><h3>${esc(l)} (${i.filter(x=>x.done).length}/${i.length})</h3><ul>${i.map(x=>row(x,'','',chk(x),x.done?'done':'')).join('')}</ul></section>`}).join('')}</div><div style="margin-top:36px">${V.kontakte()}</div>`},
+aufgaben(){const a=list('task').sort((x,y)=>(x.due||'9').localeCompare(y.due||'9')||x.title.localeCompare(y.title)),n=a.filter(x=>x.done).length;
+ if(!a.length)return`<h2>Aufgaben</h2>`+empty(`Starte mit einer Checkliste aus ${TPL.length} typischen Trauzeugen-Aufgaben. ${main().date?'Die Fristen richten sich nach eurem Hochzeitstermin.':'Trag zuerst das Hochzeitsdatum ein, dann bekommt jede Aufgabe eine Frist.'}`,(main().date?'':'<button class="p" data-do="setup">Datum eintragen</button>')+`<button ${main().date?'class="p"':''} data-do="tpl">Checkliste übernehmen</button>`+add('task','Eigene Aufgabe'));
+ const s=a.filter(x=>filter==='alle'||!!x.done===(filter==='erledigt'));
+ return`<div class="top"><h2>${n} von ${a.length} erledigt</h2>${add('task','Aufgabe hinzufügen',1)}</div><div class="bar"><i style="width:${n/a.length*100}%"></i></div><div class="acts">${['offen','erledigt','alle'].map(f=>`<button id="f-${f}" data-f="${f}" aria-pressed="${f===filter}" ${f===filter?'class="p"':''}>${f[0].toUpperCase()+f.slice(1)}</button>`).join('')}</div><div class="cols">`+
+ (CAT.map(c=>[c,s.filter(x=>(x.cat||CAT[0])===c)]).filter(x=>x[1].length).map(([c,l])=>`<section><h3>${c}</h3><ul>${l.map(task).join('')}</ul></section>`).join('')||`<p style="margin-top:20px">Hier ist gerade nichts.</p>`)+`</div>`},
+jga(){const p=all._plan,g=list('guest').sort((a,b)=>a.title.localeCompare(b.title)),c=s=>g.filter(x=>(x.status||'Offen')===s);
+ return`<div class="top"><h2>Junggesellenabschied</h2><button data-do="plan" id="plan">${p?'Eckdaten ändern':'Eckdaten festlegen'}</button></div>`+(p?`<div class="sum">${p.date?`<div><div class="big">${fd(p.date)}</div>${esc(p.place)||'Ort offen'}</div>`:p.place?`<div><div class="big">${esc(p.place)}</div>Termin offen</div>`:''}${p.limit?`<div><div class="big">${eur(p.limit)}</div>Budget pro Person</div>`:''}</div><p style="white-space:pre-line">${esc(p.idea)}</p>`:'')+
+ `<div class="top" style="margin-top:30px"><h2>${c('Dabei').length} dabei</h2>${add('guest','Person hinzufügen',1)}</div>`+(g.length?`<div class="cols">${['Dabei','Offen','Abgesagt'].filter(s=>c(s).length).map(s=>`<section><h3>${s} (${c(s).length})</h3><ul>${c(s).map(x=>row(x,join(x.phone,x.note))).join('')}</ul></section>`).join('')}</div>`:empty('Trag alle ein, die mitfeiern sollen, auch dich selbst. Wer „Dabei“ ist, zählt automatisch in der Gruppenkasse mit.',add('guest','Erste Person eintragen')))},
+budget(){const c=list('cost'),g=list('guest'),inn=g.filter(x=>x.status==='Dabei').sort((a,b)=>a.id<b.id?-1:1),sum=c.reduce((s,x)=>s+x.amount,0),per=inn.length?sum/inn.length:0,lim=all._plan?.limit,tot=all._plan?.total,tb=`<button data-do="plan" id="plan">${tot?'Budget ändern':'Budget festlegen'}</button>`,tl=tot?`<p class="${sum>tot?'late':''}">${sum>tot?eur(sum-tot)+' über dem Budget von ':eur(tot-sum)+' übrig von '}${eur(tot)}</p><div class="bar"><i style="width:${Math.min(100,sum/tot*100)}%"></i></div>`:'';
+ if(!c.length)return`<div class="top"><h2>Budget</h2>${tb}</div>${tl}`+empty(g.length?'Trag ein, wer was ausgelegt hat. Die App rechnet aus, wer wem wie viel schuldet.':'Trag zuerst im Bereich JGA ein, wer dabei ist. Danach kannst du hier Ausgaben erfassen und fair aufteilen.',g.length?add('cost','Erste Ausgabe eintragen',1):'<button class="p" data-do="jga">Zum JGA</button>');
+ const bal={},name=Object.fromEntries(g.map(x=>[x.id,x.title]));c.forEach(x=>{bal[x.payer]=(bal[x.payer]||0)+x.amount;name[x.payer]??=x.payerName||'Unbekannt'});
+ inn.forEach((x,i)=>bal[x.id]=(bal[x.id]||0)-Math.floor(per)-(i<sum%inn.length?1:0));
+ const plus=Object.entries(bal).filter(x=>x[1]>0).sort((a,b)=>b[1]-a[1]),minus=Object.entries(bal).filter(x=>x[1]<0).sort((a,b)=>a[1]-b[1]),pay=[];
+ if(inn.length)for(let i=0,j=0;i<plus.length&&j<minus.length;){const m=Math.min(plus[i][1],-minus[j][1]);pay.push([minus[j][0],plus[i][0],m]);plus[i][1]-=m;minus[j][1]+=m;if(!plus[i][1])i++;if(!minus[j][1])j++}
+ return`<div class="top"><h2>Budget</h2><div class="acts">${tb}${add('cost','Ausgabe hinzufügen',1)}</div></div>${tl}<div class="sum"><div><div class="big">${eur(sum)}</div>ausgegeben</div><div><div class="big">${inn.length?eur(per):'–'}</div>pro Person bei ${inn.length} ${inn.length===1?'Teilnehmer':'Teilnehmern'}${lim?`, <span class="${per>lim?'late':''}">Budget ${eur(lim)}</span>`:''}</div></div><div class="cols"><section><h3>Ausgaben</h3><ul>${c.map(x=>row(x,'Bezahlt von '+esc(name[x.payer]),`<b>${eur(x.amount)}</b>`)).join('')}</ul></section><section><h3>So gleicht ihr aus</h3>${pay.length?`<ul>${pay.map(([a,b,m])=>`<li><span style="flex:1;overflow-wrap:anywhere">${esc(name[a])} zahlt an ${esc(name[b])}</span><b>${eur(m)}</b></li>`).join('')}</ul><div class="acts" style="margin-top:14px"><button data-do="copy" id="copy">Abrechnung kopieren</button></div>`:`<p>${inn.length?'Alles ausgeglichen.':'Setz im Bereich JGA mindestens eine Person auf „Dabei“.'}</p>`}</section></div>`},
+hochzeit(){const s=list('step').sort((a,b)=>a.time.localeCompare(b.time));
+ return`<div class="top"><h2>Ablauf</h2>${add('step','Punkt hinzufügen',1)}</div>${s.length?`<ul>${s.map(x=>row(x,join(x.who,x.place,x.note),`<b class="t">${esc(x.time)}</b>`)).join('')}</ul>`:empty('Halte fest, was wann passiert: Abholung, Ringe, Trauung, Rede, Eröffnungstanz.',add('step','Ersten Punkt eintragen'))}<div style="margin-top:40px">${V.rede()}</div>`},
+kontakte(){const c=list('contact').sort((a,b)=>a.title.localeCompare(b.title));return`<div class="top"><h2>Kontakte</h2>${add('contact','Kontakt hinzufügen',1)}</div>${c.length?`<ul>${c.map(x=>row(x,join(x.role),x.phone?`<b>${esc(x.phone)}</b>`:'')).join('')}</ul>`:empty('Location, Fotograf, DJ, Fahrer: Nummern, die du am Hochzeitstag schnell brauchst.',add('contact','Ersten Kontakt eintragen'))}`},
+rede(){const x=draft??all._speech?.text??'';return`<div class="top"><h2>Deine Rede</h2><div class="acts"><button id="out" data-do="out">Gliederung einfügen</button><button class="p" id="watch" data-do="watch">${t0?'Stoppen':'Probe starten'}</button></div></div><p><span id="len"></span> <span id="clock"></span></p><textarea id="txt" aria-label="Text der Rede" placeholder="Schreib los oder füg die Gliederung ein.">${esc(x)}</textarea><p id="st" role="status"></p>`}};
+function render(){$('nav').innerHTML=TABS.map(([i,t,p])=>`<a href="#${i}" ${i===tab?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>${t}</a>`).join('');
+ const f=document.activeElement?.id;if(tab==='hochzeit'&&f==='txt'){return}
+ $('main').innerHTML=ready?V[tab]():`<p>${db===false?'Die Daten sind nicht erreichbar.':'Wird geladen …'}</p>`;if(tab==='hochzeit'&&ready)len();if(f&&$('main').querySelector('#'+CSS.escape(f)))$(f).focus({preventScroll:true})}
+function len(){const w=($('txt').value.match(/\S+/g)||[]).length,s=Math.round(w/120*60);$('len').textContent=w?`${w} Wörter, gesprochen etwa ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} Minuten.`:'Drei bis fünf Minuten sind ein guter Richtwert.';clock()}
+function clock(){const c=$('clock');if(c){const s=Math.floor((t0?Date.now()-t0:el)/1000);c.textContent=t0||el?`Probe: ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:''}}
+async function saveSpeech(){clearTimeout(stimer);if(saving||draft===null||!ready)return;saving=true;const v=draft,ok=await write(()=>ref('_speech').set({kind:'speech',text:v}));saving=false;if(ok&&draft===v)draft=null;if($('st'))$('st').textContent=ok?'Gespeichert':'Nicht gespeichert';if(ok&&draft!==null)stimer=setTimeout(saveSpeech,600)}
+function typed(){draft=$('txt').value;len();$('st').textContent='Wird gespeichert …';clearTimeout(stimer);stimer=setTimeout(saveSpeech,900)}
+function open(kind,id,vals){if(!canSave())return;const old=all[id],x=vals||old||{};if(kind==='cost'&&!list('guest').length){toast('Trag zuerst im Bereich JGA Personen ein.');return}
+ ed={kind,id};$('dt').textContent=K[kind].n+(kind==='main'||kind==='plan'?'':old?' bearbeiten':' hinzufügen');$('err').textContent='';$('del').hidden=!old||id[0]==='_';
+ $('fields').innerHTML=K[kind].f.map(([k,l,t='text'])=>{let v=x[k]??'';if(t==='money'&&typeof v==='number')v=(v/100).toFixed(2).replace('.',',');let o=Array.isArray(t)?t.map(s=>[s,s]):t==='payer'?[['','Bitte wählen'],...list('guest').map(g=>[g.id,g.title])]:null;if(t==='payer'&&v&&!all[v])o.push([v,x.payerName||'Unbekannt']);
+ return`<label>${l}${o?`<select id="i-${k}">${o.map(([a,b])=>`<option value="${esc(a)}" ${a===v?'selected':''}>${esc(b)}</option>`).join('')}</select>`:t==='area'?`<textarea id="i-${k}" rows="3">${esc(v)}</textarea>`:`<input id="i-${k}" ${t==='list'?'list="ls"':''} type="${t==='money'||t==='list'?'text':t}" ${t==='money'?'inputmode="decimal"':''} value="${esc(v)}">`}${t==='list'?`<datalist id="ls">${[...new Set([...Object.keys(LISTS),...list('item').map(i=>i.list)])].map(l=>`<option value="${esc(l)}">`).join('')}</datalist>`:''}</label>`}).join('');
+ if(!$('dlg').open)$('dlg').showModal()}
+const values=()=>Object.fromEntries(K[ed.kind].f.map(f=>[f[0],$('i-'+f[0]).value]));
+function money(s){s=s.replace(/[€\s]/g,'');if(/,\d{1,2}$/.test(s))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return/^\d+(\.\d{1,2})?$/.test(s)?Math.round(s*100):NaN}
+$('form').onsubmit=async e=>{e.preventDefault();const v=values(),{kind,id}=ed;
+ for(const[k,l,t,req]of K[kind].f){if(typeof v[k]==='string')v[k]=v[k].trim();let bad=req&&!v[k]?'Bitte ausfüllen: '+l:'';if(t==='money'&&v[k]){v[k]=money(v[k]);if(!(v[k]>0))bad='Bitte einen Betrag wie 49,90 eingeben.'}if(bad){$('err').textContent=bad;$('i-'+k).focus();return}}
+ if(kind==='cost')v.payerName=all[v.payer]?.title||all[id]?.payerName||'';
+ const od=main().date;$('save').disabled=true;const ok=await write(()=>(id?ref(id):db.collection('items').doc()).set({...strip(all[id]||{}),kind,...v}));$('save').disabled=false;if(ok){$('dlg').close();if(kind==='main'&&v.date!==(od||''))write(async()=>{for(const[i,[n]]of TPL.entries()){const x=all['tpl-'+i];if(x&&!x.done&&(x.due||'')===due(n,od)&&x.due!==due(n,v.date))await ref(x.id).update({due:due(n,v.date)})}})}else $('err').textContent='Nicht gespeichert. Deine Eingaben sind noch da.'};
+$('cancel').onclick=()=>$('dlg').close();$('dlg').onclose=()=>ed=null;
+$('del').onclick=async()=>{const id=ed.id,o=strip(all[id]);if(await write(()=>ref(id).delete())){$('dlg').close();toast('Gelöscht',()=>write(()=>ref(id).set(o)))}};
+$('undo').onclick=()=>{$('toast').hidden=true;back?.()};
+const setup=()=>open('main','_main');
+// Speicher: alles liegt im localStorage dieses Browsers, nichts wird verschickt.
+const KEY='trauzeugen-planer';let data={},notify=()=>{};
+const load=()=>{const t=localStorage.getItem(KEY);data=t?JSON.parse(t):{}};
+const commit=next=>{localStorage.setItem(KEY,JSON.stringify(next));data=next;notify()};
+function localDB(){load();localStorage.setItem(KEY+'-test','1');localStorage.removeItem(KEY+'-test');
+ const doc=id=>({set:async d=>{load();commit({...data,[id]:d})},update:async d=>{load();if(data[id])commit({...data,[id]:{...data[id],...d}})},delete:async()=>{load();const{[id]:_,...n}=data;commit(n)}});
+ return{doc:p=>doc(p.split('/')[1]),collection:()=>({doc:()=>doc(Date.now().toString(36)+Math.random().toString(36).slice(2,8)),onSnapshot(f){notify=()=>f(data);notify()}})}}
+addEventListener('storage',e=>{if(e.key===KEY||e.key===null)try{load();notify()}catch{}});
+// Nur bekannte Felder mit gültigen Werten aus einer Sicherung übernehmen.
+function clean(o){const out={};for(const[id,x]of Object.entries(o)){if(!x||typeof x!=='object'||!/^[\w-]{1,80}$/.test(id)||id==='__proto__')continue;const s=v=>typeof v==='string'?v.slice(0,20000):'';
+ if(id==='_speech'){out[id]={kind:'speech',text:typeof x.text==='string'?x.text:''};continue}
+ if(!Object.hasOwn(K,x.kind)||(x.kind==='main'||x.kind==='plan'?id!=='_'+x.kind:id[0]==='_'))continue;
+ const y={kind:x.kind};let ok=true;for(const[k,,t,req]of K[x.kind].f){y[k]=t==='money'?(Number.isSafeInteger(x[k])&&x[k]>0?x[k]:''):t==='date'?(/^\d{4}-\d\d-\d\d$/.test(x[k])?x[k]:''):s(x[k]);if(req&&!y[k])ok=false}
+ if(x.kind==='cost')y.payerName=s(x.payerName);if(x.kind==='task'||x.kind==='item')y.done=x.done===true;if(ok)out[id]=y}return out}
+const last=()=>{try{return localStorage.getItem(KEY+'-sicherung')}catch{return null}};
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(tab==='start')render()});addEventListener('appinstalled',()=>{inst=null;render()});
+function more(){const l=last();return`<div class="more"><h2>Deine Daten</h2><p>Alles liegt nur auf diesem Gerät. Sichere deine Daten regelmäßig, zum Beispiel vor einem Handywechsel.${l?' Letzte Sicherung: '+fd(l)+'.':''}</p><div class="acts"><button id="bk" data-do="backup">Daten sichern</button><button id="rs" data-do="restore">Sicherung laden</button><button id="wp" data-do="wipe">Alles löschen</button></div><p style="margin-top:20px"><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></p></div>`}
+const tip=()=>standalone()||!(ios||inst)?'':`<div class="tip"><b>Als App aufs Handy</b><br>${ios?'Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Mach das am besten, bevor du etwas einträgst: Die installierte App beginnt mit einem leeren Planer.':'Installiere den Planer, dann öffnet er sich wie eine App und läuft auch ohne Internet.<br><button class="p" id="inst" data-do="install">Installieren</button>'}</div>`;
+function replaceAll(next,msg){const old=data;draft=null;clearTimeout(stimer);return write(async()=>commit(next)).then(ok=>{if(ok)toast(msg,()=>write(async()=>commit(old)))})}
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let n;try{const j=JSON.parse(await f.text());if(j.app!==KEY||!j.items||typeof j.items!=='object')throw 0;n=clean(j.items)}catch{toast('Das ist keine gültige Sicherung.');return}
+ if(!Object.keys(n).length){toast('Diese Sicherung ist leer.');return}replaceAll(n,'Sicherung geladen')};
+const DO={async install(){const i=inst;inst=null;await i?.prompt();render()},
+async backup(){if(!canSave())return;await saveSpeech();const day=iso(new Date()),f=new File([JSON.stringify({app:KEY,version:1,items:data})],`trauzeugen-planer-${day}.json`,{type:'application/json'});
+ const mark=()=>{try{localStorage.setItem(KEY+'-sicherung',day)}catch{}render()};
+ if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]}))try{await navigator.share({files:[f]});mark();return}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);mark()},
+restore(){if(canSave())$('file').click()},
+wipe(b){if(!canSave())return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich alles löschen?';return}replaceAll({},'Alles gelöscht')},setup,plan:()=>open('plan','_plan'),jga:()=>location.hash='jga',
+async tpl(b){if(!canSave())return;b.disabled=true;const ok=await write(async()=>{for(const[n,title,c]of TPL){await ref('tpl-'+TPL.findIndex(t=>t[1]===title)).set({kind:'task',title,due:due(n,main().date),cat:CAT[c],who:'',note:'',done:false})}});if(ok)toast('Checkliste übernommen')},
+async lst(b){if(!canSave())return;const l=b.dataset.l;b.disabled=true;await write(async()=>{for(const title of LISTS[l])await db.collection('items').doc().set({kind:'item',list:l,title,done:false})})},
+out(){const t=$('txt');t.value=(t.value.trim()?t.value.trimEnd()+'\n\n':'')+OUT;typed()},
+watch(b){if(t0){el=Date.now()-t0;t0=0;clearInterval(tick)}else{t0=Date.now();tick=setInterval(clock,500)}b.textContent=t0?'Stoppen':'Probe starten';clock()},
+async copy(){const r=[...$('main').querySelectorAll('section:last-child li')].map(l=>l.children[0].textContent+': '+l.children[1].textContent).join('\n');try{await navigator.clipboard.writeText('Abrechnung JGA\n'+r);toast('Kopiert')}catch{toast('Kopieren wurde vom Browser blockiert.')}}};
+$('main').onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;if(d.add)open(d.add);else if(d.edit&&all[d.edit])open(all[d.edit].kind,d.edit);else if(d.f){filter=d.f;render()}else if(d.do)DO[d.do](b)};
+$('main').onchange=async e=>{const id=e.target.dataset.check;if(!id)return;const done=e.target.checked;if(await write(()=>ref(id).update({done}))){if(done)toast('Erledigt',()=>write(()=>ref(id).update({done:false})))}else render()};
+$('main').oninput=e=>{if(e.target.id==='txt')typed()};
+document.addEventListener('visibilitychange',saveSpeech);
+function route(){const h=location.hash.slice(1);tab=TABS.some(t=>t[0]===h)?h:'start';if(document.activeElement?.id==='txt')document.activeElement.blur();saveSpeech();render();scrollTo(0,0)}
+addEventListener('hashchange',route);
+const say=t=>{$('note').hidden=!t;$('note').innerHTML=`<p>${t}</p>`};
+async function start(s={}){draft=s.draft??null;filter=s.filter||filter;route();
+ try{db=localDB()}catch{db=false;say('Deine Daten können nicht gelesen oder gespeichert werden. Prüfe, ob der Browser im privaten Modus ist oder Websitedaten blockiert.');render();return}
+ db.collection('items').onSnapshot(o=>{ready=true;all=Object.fromEntries(Object.entries(o).map(([id,d])=>[id,{...d,id}]));render()})}
+addEventListener('pagehide',saveSpeech);
+start();
+$('form').addEventListener('submit',()=>navigator.storage?.persist?.().catch(()=>{}),{once:true});
+if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
