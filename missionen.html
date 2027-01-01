@@ -22,6 +22,7 @@ input[type=text],textarea{display:block;width:100%;padding:11px 12px;border:1px 
 .add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}
 #chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#chips button{min-height:44px;padding:6px 14px;overflow-wrap:anywhere}
 .seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.seg label{position:relative}.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.seg span{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;background:var(--soft);font-size:15px}.seg input:checked+span{background:var(--act);color:var(--dark)}.seg input:focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
+label.c{display:flex;gap:12px;align-items:flex-start;margin-top:10px;min-height:44px}label.c input{width:24px;height:24px;margin:1px 0 0;flex:none;accent-color:var(--act)}
 #err{color:var(--hot)}
 .file{display:flex;flex-direction:column;justify-content:center;width:100%;min-height:270px;margin-top:18px;padding:26px 22px;border-radius:4px 14px 14px 14px;background:#d9b873;color:var(--dark);text-align:center;font-weight:700;font-size:19px;line-height:1.35;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative}
 .file::before{content:"";position:absolute;left:0;top:-13px;width:38%;height:16px;border-radius:9px 9px 0 0;background:inherit}
@@ -44,6 +45,7 @@ dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:m
 // ---------- Zum Anpassen ----------
 const RUNDEN=['Leicht','Knifflig','Heikel'], PUNKTE=[10,20,30]; // Punkte für eine erfüllte Mission je Runde
 const FANG=[10,15,20], FEHLER=5, VERDACHT=2;                   // Punkte fürs Enttarnen, Abzug bei falschem Verdacht, Verdächte je Runde
+const DOPPEL_AB=4, TEAM_AB=5, TEAM_BONUS=[5,10,15];             // ab so vielen Leuten, Bonus für beide, wenn das ganze Team es schafft
 const MAX=12, MINUTEN=[10,20,40,0];                            // 0 = ohne Zeitlimit
 // {A} = eine andere Person aus der Runde. Je Runde mindestens 14 Missionen.
 const MISSIONEN=[[
@@ -97,16 +99,28 @@ const MISSIONEN=[[
 ]];
 // ---------- Regeln (ohne Anzeige) ----------
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
-function newGame(names,own,min){const s={pl:names.map(n=>({n,pts:0,ok:0,fang:0,weg:0,swap:true})),own,min,round:0,used:[]};deal(s);return s}
-function assign(s,i){const p=s.pl[i],old=p.raw,held=s.pl.map(q=>q.raw),ok=a=>a.filter(m=>!held.includes(m)&&m!==old),fresh=a=>ok(a).filter(m=>!s.used.includes(m));
+const DOPPEL='Du bist Doppelagent und hast gar keine Mission! Benimm dich so verdächtig, dass dich jemand falsch verdächtigt. Verrate dich nicht.';
+const mitDoppel=s=>!!s.da&&s.pl.length>=DOPPEL_AB,mitTeam=s=>!!s.tm&&s.pl.length>=TEAM_AB;
+function newGame(names,own,min,da,tm){const s={pl:names.map(n=>({n,pts:0,ok:0,fang:0,weg:0,das:0,tms:0,swap:true})),own,min,da,tm,round:0,used:[]};deal(s);return s}
+// k = Index der zweiten Person beim Teamauftrag. Zielperson ist nie jemand aus dem Team.
+function assign(s,i,k=null){const p=s.pl[i],old=p.raw,held=s.pl.map(q=>q.raw),ok=a=>a.filter(m=>!held.includes(m)&&m!==old),fresh=a=>ok(a).filter(m=>!s.used.includes(m));
  const own=fresh(s.own),base=fresh(MISSIONEN[s.round]),pool=own.length&&Math.random()<.4?own:base.length?base:ok(MISSIONEN[s.round]);
- p.raw=rnd(pool);s.used.push(p.raw);p.text=p.raw.replaceAll('{A}',rnd(s.pl.filter(q=>q!==p)).n)}
-function deal(s){s.pl.forEach(p=>Object.assign(p,{raw:null,st:'open',v:VERDACHT,looks:0}));s.pl.forEach((p,i)=>assign(s,i));s.phase='hand';s.at=0}
-function swapM(s,i){if(!s.pl[i].swap)return;s.pl[i].swap=false;assign(s,i)}
+ p.raw=rnd(pool);s.used.push(p.raw);p.ziel=rnd(s.pl.map((q,j)=>j).filter(j=>j!==i&&j!==k));p.text=p.raw.replaceAll('{A}',s.pl[p.ziel].n);p.team=null;if(k!==null)pair(s,i,k)}
+function pair(s,i,k){const p=s.pl[i],q=s.pl[k];Object.assign(q,{raw:p.raw,ziel:p.ziel,text:p.text,team:i});p.team=k}
+// Wer eine Rolle am seltensten hatte, ist zuerst dran
+function role(s,key){const c=s.pl.map((p,i)=>i).filter(i=>!s.pl[i].raw&&!s.pl[i].doppel),m=Math.min(...c.map(i=>s.pl[i][key])),i=rnd(c.filter(i=>s.pl[i][key]===m));s.pl[i][key]++;return i}
+function deal(s){s.pl.forEach(p=>Object.assign(p,{raw:null,team:null,doppel:false,st:'open',v:VERDACHT,looks:0}));
+ if(mitDoppel(s)){const p=s.pl[role(s,'das')];p.doppel=true;p.text=DOPPEL}
+ if(mitTeam(s)){const i=role(s,'tms');s.pl[i].raw='?';const k=role(s,'tms');assign(s,i,k)}
+ s.pl.forEach((p,i)=>{if(!p.raw&&!p.doppel)assign(s,i)});s.phase='hand';s.at=0}
+// Beim Tausch bleibt der Teamauftrag möglichst bestehen: Wer noch nicht gelesen hat, tauscht mit oder rückt nach
+function swapM(s,i){const p=s.pl[i],k=p.team;if(!p.swap||p.doppel)return;p.swap=false;if(k!=null&&k>i)return assign(s,i,k);
+ assign(s,i);if(k!=null){const q=s.pl[k],c=s.pl.map((x,j)=>j).filter(j=>j>i&&!s.pl[j].doppel&&j!==q.ziel);q.team=null;if(c.length)pair(s,k,rnd(c))}}
 function handOn(s,now){if(++s.at>=s.pl.length){s.phase='field';s.end=s.min?now+s.min*60000:0;s.rest=null}}
-const check=s=>{if(s.pl.every(p=>p.st!=='open'))s.phase='reveal'};
-function claim(s,i,ok){const p=s.pl[i];if(p.st!=='open')return;if(ok){p.st='ok';p.ok++;p.pts+=PUNKTE[s.round]}else p.st='miss';check(s)}
-function accuse(s,i,by,right){const p=s.pl[i],b=s.pl[by];if(p.st!=='open'||b.v<1||i===by)return;if(right){p.st='weg';p.weg++;b.fang++;b.pts+=FANG[s.round]}else{b.v--;b.pts=Math.max(0,b.pts-FEHLER)}check(s)}
+const check=s=>{if(s.pl.every(p=>p.st!=='open'||p.doppel))finish(s)};
+// Liefert true, wenn damit das ganze Team fertig ist
+function claim(s,i,ok){const p=s.pl[i],q=s.pl[p.team];let both=false;if(p.st!=='open')return both;if(ok&&!p.doppel){p.st='ok';p.ok++;p.pts+=PUNKTE[s.round];if(q?.st==='ok'){both=true;p.pts+=TEAM_BONUS[s.round];q.pts+=TEAM_BONUS[s.round]}}else p.st='miss';check(s);return both}
+function accuse(s,i,by,right){const p=s.pl[i],b=s.pl[by];if(p.st!=='open'||b.v<1||i===by)return;if(right){p.st='weg';p.weg++;b.fang++;b.pts+=FANG[s.round]}else{b.v--;b.pts=Math.max(0,b.pts-FEHLER);if(p.doppel){p.st='ok';p.ok++;p.pts+=PUNKTE[s.round]}}check(s)}
 function finish(s){s.pl.forEach(p=>{if(p.st==='open')p.st='miss'});s.phase='reveal'}
 function next(s){if(s.round>=RUNDEN.length-1)s.phase='end';else{s.round++;deal(s)}}
 // ---------- Speicher ----------
@@ -118,6 +132,7 @@ const COL=['#f2b632','#ef8a6b','#8ccfb4','#e9dcc0','#9db7ea','#d99bc4','#b9cf6a'
 const ST={open:'verdeckt',ok:'erfüllt',weg:'enttarnt',miss:'gescheitert'};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let S=null,title=true,wake=null,lastSec=null;
+const pub=p=>p.doppel?'Doppelagent: hatte gar keine Mission.':p.text;
 const view=h=>{$('view').innerHTML=h};
 const row=(p,i,right,tag='div')=>`<${tag} class="row" data-i="${i}"><i style="background:${COL[i%12]}">${esc([...p.n][0].toUpperCase())}</i><strong>${right[0]}</strong><em class="${right[2]||''}">${right[1]}</em></${tag}>`;
 // Mission nur sichtbar, solange der Finger draufliegt
@@ -131,7 +146,7 @@ function show(){save();$('hud').hidden=title;$('scene').hidden=!title&&(S.phase=
  $('lv').textContent=S.phase==='end'?'Auswertung':`Runde ${S.round+1} von 3 · ${RUNDEN[S.round]}`;({hand,field,reveal,end})[S.phase]()}
 function hand(){const s=S,p=s.pl[s.at];
  view(`<h1>${esc(p.n)}</h1><p>Handy an ${esc(p.n)} geben. Alle anderen schauen weg!</p><div id="hc"></div><button class="p wide" id="ok" disabled>Gelesen, weitergeben</button>${p.swap?'<button class="wide" id="sw" disabled>Andere Mission (einmal pro Spiel)</button>':''}<p class="mute">Mission ${s.at+1} von ${s.pl.length} · ${PUNKTE[s.round]} Punkte</p>`);
- holdCard($('hc'),p,()=>{$('ok').disabled=false;if($('sw'))$('sw').disabled=false});
+ holdCard($('hc'),p,()=>{$('ok').disabled=false;if($('sw'))$('sw').disabled=p.doppel});
  $('ok').onclick=()=>{handOn(s,Date.now());snd(s.phase==='field'?'go':'tick');scrollTo(0,0);show()};if($('sw'))$('sw').onclick=()=>{swapM(s,s.at);snd('tick');show()}}
 function field(){const s=S;lastSec=null;
  view(`<div id="clock" role="timer"></div><p style="text-align:center">Handy in die Mitte. Erfüllt eure Mission, ohne aufzufallen.</p><div class="list">${s.pl.map((p,i)=>row(p,i,[esc(p.n)+`<small>${p.pts} Punkte · ${p.v} ${p.v===1?'Verdacht':'Verdächte'} frei</small>`,ST[p.st],p.st],'button')).join('')}</div><p class="mute">Tippt auf einen Namen, wenn eine Mission erfüllt ist oder jemand verdächtigt wird.</p><button class="wide" id="fin">Runde beenden</button>`);
@@ -140,38 +155,42 @@ function field(){const s=S;lastSec=null;
 const closeBtn='<button class="wide" id="x">Zurück</button>';
 function dlg(h){const d=$('sheet');d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0;if($('x'))$('x').onclick=()=>d.close()}
 function sheet(i){const s=S,p=s.pl[i],n=esc(p.n);
- if(p.st!=='open')return dlg(`<h2>${n}</h2><p class="${p.st}">Mission ${ST[p.st]}</p><div class="say">${esc(p.text)}</div>${closeBtn}`);
+ if(p.st!=='open')return dlg(`<h2>${n}</h2><p class="${p.st}">Mission ${ST[p.st]}</p><div class="say">${esc(pub(p))}</div>${closeBtn}`);
  const can=s.pl.some((q,k)=>k!==i&&q.v>0);
  dlg(`<h2>${n}</h2><button class="p wide" id="a">Ich bin ${n}: Mission erfüllt</button><button class="r wide" id="b" ${can?'':'disabled'}>${n} verdächtigen</button><button class="wide" id="c">Eigene Mission nachlesen</button><p class="mute">${p.looks?`In dieser Runde ${p.looks}-mal nachgelesen. Warst das wirklich du?`:'Noch nicht nachgelesen.'}</p>${closeBtn}`);
  $('a').onclick=()=>{dlg(`<h2>Deckt ${n} jetzt auf?</h2><p>Die Mission wird für alle sichtbar. Danach entscheidet die Runde.</p><button class="p wide" id="y">Aufdecken</button>${closeBtn}`);
-  $('y').onclick=()=>{dlg(`<h2>Mission von ${n}</h2><div class="say">${esc(p.text)}</div><p>Hat ${n} das wirklich geschafft?</p><div class="two"><button id="no">Zählt nicht</button><button class="p" id="yes">Zählt!</button></div>`);$('yes').onclick=()=>{claim(s,i,true);after('ok',i)};$('no').onclick=()=>{claim(s,i,false);after('no',i)}}};
+  $('y').onclick=()=>{if(p.doppel){claim(s,i,false);after('no',i);return info(`${n} ist Doppelagent!`,'Selbst verraten. Dafür gibt es keine Punkte.')}
+   dlg(`<h2>Mission von ${n}</h2><div class="say">${esc(p.text)}</div><p>Hat ${n} das wirklich geschafft?</p><div class="two"><button id="no">Zählt nicht</button><button class="p" id="yes">Zählt!</button></div>`);$('yes').onclick=()=>{const k=p.team,both=claim(s,i,true);after('ok',i);if(both)info('Teamauftrag erfüllt!',`${n} und ${esc(s.pl[k].n)} hatten dieselbe Mission. ${TEAM_BONUS[s.round]} Extrapunkte für beide!`)};$('no').onclick=()=>{claim(s,i,false);after('no',i)}}};
  $('b').onclick=()=>{dlg(`<h2>Wer verdächtigt ${n}?</h2><p>Falscher Verdacht: ${FEHLER} Punkte weniger.</p><div class="list">${s.pl.map((q,k)=>k===i||q.v<1?'':row(q,k,[esc(q.n),q.v+' frei'],'button')).join('')}</div>${closeBtn}`);
   $('sheet').querySelectorAll('.row').forEach(r=>r.onclick=()=>{const k=+r.dataset.i,b=esc(s.pl[k].n);
-   dlg(`<h2>${b} gegen ${n}</h2><p>${b} sagt laut, was die Mission ist. Dann prüft ${n} verdeckt und antwortet ehrlich.</p><div id="hc"></div><div class="two"><button id="no">Falscher Verdacht</button><button class="r" id="yes">Erwischt!</button></div>${closeBtn}`);
-   holdCard($('hc'),p);$('yes').onclick=()=>{accuse(s,i,k,true);after('no',i)};$('no').onclick=()=>{accuse(s,i,k,false);after('wrong',k)}})};
+   dlg(`<h2>${b} gegen ${n}</h2><p>${b} sagt laut, was die Mission ist${mitDoppel(s)?', oder „Du bist Doppelagent!“':''}. Dann prüft ${n} verdeckt und antwortet ehrlich.</p><div id="hc"></div><div class="two"><button id="no">Falscher Verdacht</button><button class="r" id="yes">Erwischt!</button></div>${closeBtn}`);
+   holdCard($('hc'),p);$('yes').onclick=()=>{accuse(s,i,k,true);after('no',i);if(p.doppel)info('Doppelagent enttarnt!',`${b} hat ${n} durchschaut.`)};$('no').onclick=()=>{accuse(s,i,k,false);after(p.doppel?'ok':'wrong',p.doppel?i:k);if(p.doppel)info('Reingelegt!',`${n} ist Doppelagent und hatte gar keine Mission. ${PUNKTE[s.round]} Punkte für ${n}!`)}})};
  $('c').onclick=()=>{dlg(`<h2>Nur für ${n}</h2><div id="hc"></div>${closeBtn}`);let once=false;holdCard($('hc'),p,()=>{if(!once){once=true;p.looks++;save()}})}}
+function info(h,t){dlg(`<h2>${h}</h2><p>${t}</p><button class="p wide" id="x">Weiter</button>`)}
 function after(k,i){$('sheet').close();snd(k==='wrong'?'no':k);show();if(k==='ok')burst(i);else if(!calm)shake=1;if(k!=='ok')navigator.vibrate?.(120)}
-function reveal(){const s=S,last=s.round>=2;view(`<h1>Runde ${s.round+1} ist vorbei</h1><p>Das waren die Missionen.</p><div class="list">${s.pl.map((p,i)=>row(p,i,[esc(p.n)+`<small>${esc(p.text)}</small>`,ST[p.st],p.st])).join('')}</div><button class="p wide" id="nx">${last?'Zur Auswertung':`Runde ${s.round+2}: ${RUNDEN[s.round+1]}`}</button>`);
+function reveal(){const s=S,last=s.round>=2;view(`<h1>Runde ${s.round+1} ist vorbei</h1><p>Das waren die Missionen.</p><div class="list">${s.pl.map((p,i)=>row(p,i,[esc(p.n)+`<small>${esc(pub(p))}${p.team!=null?` <b>Teamauftrag mit ${esc(s.pl[p.team].n)}</b>`:''}</small>`,ST[p.st],p.st])).join('')}</div><button class="p wide" id="nx">${last?'Zur Auswertung':`Runde ${s.round+2}: ${RUNDEN[s.round+1]}`}</button>`);
  $('nx').onclick=()=>{next(s);snd(s.phase==='end'?'win':'go');scrollTo(0,0);show();if(s.phase==='end')for(let i=0;i<s.pl.length;i++)burst(i)}}
 function end(){const s=S,r=s.pl.map((p,i)=>({p,i})).sort((a,b)=>b.p.pts-a.p.pts),top=r[0].p.pts,w=r.filter(x=>x.p.pts===top).map(x=>esc(x.p.n));
  if(!s.rec){s.rec=top>(mem.best?.pts||0)?2:1;if(s.rec===2)mem.best={pts:top,n:w.join(' und ')};save()}
  const most=(k,t)=>{const m=Math.max(...s.pl.map(p=>p[k]));return m?`<li>${t}: ${s.pl.filter(p=>p[k]===m).map(p=>esc(p.n)).join(', ')} (${m})</li>`:''};
  view(`<h1>${top?w.join(' und ')+(w.length>1?' gewinnen!':' gewinnt!'):'Alle aufgeflogen!'}</h1><p>${top?top+' Punkte. ':''}${s.rec===2?'Neuer Rekord!':mem.best?`Rekord: ${mem.best.pts} Punkte von ${mem.best.n}`:''}</p><div class="list">${r.map(({p,i})=>row(p,i,[esc(p.n),p.pts+' Punkte'])).join('')}</div><ul>${most('ok','Meiste Missionen erfüllt')}${most('fang','Beste Spürnase')}${most('weg','Am häufigsten enttarnt')}</ul><button class="p wide" id="ag">Noch mal</button><button class="wide" id="hm">Zur Startseite</button>`);
- $('ag').onclick=()=>{begin(s.pl.map(p=>p.n),s.own,s.min)};$('hm').onclick=()=>{title=true;show();scrollTo(0,0)}}
-function begin(n,own,min){S=mem.game=newGame(n,own,min);title=false;actors=[];snd('go');scrollTo(0,0);show()}
+ $('ag').onclick=()=>{begin(s.pl.map(p=>p.n),s.own,s.min,s.da,s.tm)};$('hm').onclick=()=>{title=true;show();scrollTo(0,0)}}
+function begin(n,own,min,da,tm){S=mem.game=newGame(n,own,min,da,tm);title=false;actors=[];snd('go');scrollTo(0,0);show()}
 function home(){const c=mem.cfg||{},g=mem.game,open=g&&g.phase!=='end',names=[...(c.n||[])];let min=c.min??20;
  view(`<h1>Geheime Missionen</h1><p>Alle haben einen geheimen Auftrag. Wer bleibt unentdeckt?</p>${open?`<button class="p wide" id="ct">Weiterspielen (Runde ${g.round+1})</button>`:''}${mem.best?`<p class="mute">Rekord: ${mem.best.pts} Punkte von ${mem.best.n}</p>`:''}
  <ol><li>Handy herumgeben. Jede Person liest heimlich ihre Mission.</li><li>Mission mitten im Abend erfüllen, ohne dass es jemand merkt.</li><li>Verhält sich jemand komisch? Verdächtigen und die Mission erraten!</li></ol>
  <form id="f"><label for="nm">Wer spielt mit?<small>3 bis ${MAX} Leute</small></label><div class="add"><input type="text" id="nm" maxlength="18" autocomplete="off" enterkeyhint="done" placeholder="Name"><button type="button" id="ad">Dazu</button></div><div id="chips"></div>
  <fieldset><legend>Zeit pro Runde</legend><div class="seg">${MINUTEN.map(m=>`<label><input type="radio" name="m" value="${m}" ${m===min?'checked':''}><span>${m?m+' Min.':'Ohne'}</span></label>`).join('')}</div></fieldset>
+ <fieldset><legend>Sonderrollen</legend><label class="c"><input type="checkbox" id="da" ${c.da===false?'':'checked'}><span>Doppelagent<small>Ab ${DOPPEL_AB} Leuten: Eine Person hat keine Mission und will zu Unrecht verdächtigt werden.</small></span></label>
+ <label class="c"><input type="checkbox" id="tm" ${c.tm===false?'':'checked'}><span>Teamauftrag<small>Ab ${TEAM_AB} Leuten: Zwei haben dieselbe Mission und wissen es nicht. Schaffen es beide, gibt es Extrapunkte.</small></span></label></fieldset>
  <label for="ow" style="margin-top:20px">Eigene Missionen<small>Freiwillig, eine pro Zeile. {A} wird zu einem Namen aus der Runde.</small></label><textarea id="ow" rows="3" placeholder="Bring {A} dazu, …">${esc((c.own||[]).join('\n'))}</textarea>
  <p id="err" role="alert"></p><button class="${open?'':'p '}wide">${open?'Neues Spiel starten':'Spiel starten'}</button></form>`);
- const keep=()=>{mem.cfg={n:names,min:+$('f').m.value,own:[...new Set($('ow').value.split('\n').map(x=>x.trim().slice(0,160)).filter(Boolean))]};save()};
+ const keep=()=>{mem.cfg={n:names,min:+$('f').m.value,da:$('da').checked,tm:$('tm').checked,own:[...new Set($('ow').value.split('\n').map(x=>x.trim().slice(0,160)).filter(Boolean))]};save()};
  const chips=()=>{$('chips').innerHTML=names.map((n,i)=>`<button type="button" data-i="${i}" aria-label="${esc(n)} entfernen">${esc(n)} ✕</button>`).join('');$('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{names.splice(+b.dataset.i,1);keep();chips()})};
  const add=()=>{const v=$('nm').value.trim();$('err').textContent='';if(!v)return true;if(names.some(n=>n.toLowerCase()===v.toLowerCase())){$('err').textContent=`${v} ist schon dabei.`;return false}if(names.length>=MAX){$('err').textContent=`Mehr als ${MAX} Leute gehen nicht.`;return false}names.push(v);$('nm').value='';keep();chips();return true};
  chips();$('ad').onclick=()=>{add();$('nm').focus()};$('nm').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};$('f').onchange=keep;
  if(open)$('ct').onclick=()=>{S=g;title=false;actors=[];resume();snd('go');scrollTo(0,0);show()};
- $('f').onsubmit=e=>{e.preventDefault();if(!add())return;if(names.length<3){$('err').textContent='Ihr braucht mindestens drei Leute.';$('nm').focus();return}keep();begin(names,mem.cfg.own,mem.cfg.min)}}
+ $('f').onsubmit=e=>{e.preventDefault();if(!add())return;if(names.length<3){$('err').textContent='Ihr braucht mindestens drei Leute.';$('nm').focus();return}keep();begin(names,mem.cfg.own,mem.cfg.min,mem.cfg.da,mem.cfg.tm)}}
 // Zeit läuft nach der Uhr weiter, auch wenn das Display aus ist. Pause hält sie an.
 function halt(){if(S?.phase==='field'&&S.end&&S.rest==null){S.rest=Math.max(0,S.end-Date.now());save()}}
 function resume(){if(S?.rest!=null){S.end=Date.now()+S.rest;S.rest=null;save()}}
