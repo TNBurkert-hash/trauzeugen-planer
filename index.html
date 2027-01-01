@@ -2,7 +2,7 @@
 <html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Trauzeugen-Planer</title>
 <meta name="description" content="Kostenloser Planer für Trauzeuginnen und Trauzeugen: Checkliste, JGA, Ablauf, Rede, Packlisten und Budget. Ohne Anmeldung, die Daten bleiben auf deinem Gerät.">
-<meta name="theme-color" content="#431f31"><meta name="apple-mobile-web-app-title" content="Trauzeugen">
+<meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#431f31"><meta name="apple-mobile-web-app-title" content="Trauzeugen">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
 <style>
 @font-face{font-family:Figtree;src:url(figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
@@ -163,7 +163,7 @@ function clean(o){const out={};for(const[id,x]of Object.entries(o)){if(!x||typeo
 const last=()=>{try{return localStorage.getItem(KEY+'-sicherung')}catch{return null}};
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 let inst=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();inst=e;if(tab==='start')render()});addEventListener('appinstalled',()=>{inst=null;render()});
-function more(){const l=last();return`<div class="more"><h2>Deine Daten</h2><p>Alles liegt nur auf diesem Gerät. Sichere deine Daten regelmäßig, zum Beispiel vor einem Handywechsel.${l?' Letzte Sicherung: '+fd(l)+'.':''}</p><div class="acts"><button id="bk" data-do="backup">Daten sichern</button><button id="rs" data-do="restore">Sicherung laden</button><button id="wp" data-do="wipe">Alles löschen</button></div><p style="margin-top:20px"><a href="datenschutz.html">Datenschutz</a><a href="impressum.html">Impressum</a></p></div>`}
+function more(){const l=last();return`<div class="more"><h2>Deine Daten</h2><p>Alles liegt nur auf diesem Gerät. Sichere deine Daten regelmäßig, zum Beispiel vor einem Handywechsel.${l?' Letzte Sicherung: '+fd(l)+'.':''}</p><div class="acts"><button id="bk" data-do="backup">Daten sichern</button><button id="rs" data-do="restore">Sicherung laden</button><button id="wp" data-do="wipe">Alles löschen</button></div><p style="margin-top:20px"><a href="datenschutz.html">Datenschutz</a></p></div>`}
 const tip=()=>standalone()||!(ios||inst)?'':`<div class="tip"><b>Als App aufs Handy</b><br>${ios?'Tippe in Safari auf „Teilen“ und dann auf „Zum Home-Bildschirm“. Mach das am besten, bevor du etwas einträgst: Die installierte App beginnt mit einem leeren Planer.':'Installiere den Planer, dann öffnet er sich wie eine App und läuft auch ohne Internet.<br><button class="p" id="inst" data-do="install">Installieren</button>'}</div>`;
 function replaceAll(next,msg){const old=data;draft=null;clearTimeout(stimer);return write(async()=>commit(next)).then(ok=>{if(ok)toast(msg,()=>write(async()=>commit(old)))})}
 $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let n;try{const j=JSON.parse(await f.text());if(j.app!==KEY||!j.items||typeof j.items!=='object')throw 0;n=clean(j.items)}catch{toast('Das ist keine gültige Sicherung.');return}
