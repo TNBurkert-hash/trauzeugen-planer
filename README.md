@@ -5,6 +5,8 @@ Privates Projekt für den Freundeskreis.
 Planer für Trauzeuginnen und Trauzeugen: Checkliste, JGA, Ablauf, Rede, Packlisten und Budget.
 Läuft ohne Anmeldung und auch offline. Alle Einträge bleiben im Browser des jeweiligen Geräts.
 
+`spiel.html` ist die JGA-Challenge, ein Partyspiel für ein gemeinsames Handy. Karten, Herzen und Punkte stehen oben im Skript.
+
 ## Veröffentlichen mit GitHub Pages
 
 Im Repository unter Settings > Pages als Quelle „Deploy from a branch“ wählen, dann `main` und `/ (root)`.

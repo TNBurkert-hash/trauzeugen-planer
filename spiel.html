@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>JGA-Challenge</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#431f31">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Figtree;src:url(figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(playfair-display-latin-wght-normal.woff2) format("woff2");font-weight:400 900;font-display:swap}
+:root{--bg:#431f31;--ink:#fbeae7;--soft:#2a1b22;--mute:#cfa9b3;--line:#6a4053;--act:#dc90a8;--onact:#2a1019;--hot:#ffb08f;--gold:#d6b966}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Playfair Display",Georgia,serif;font-variant-numeric:lining-nums;font-weight:600;line-height:1.1;margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(38px,10vw,54px)}h2{font-size:28px}p{margin:8px 0}a{color:var(--act)}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:14px;padding:10px 18px;background:var(--soft);font-weight:600;cursor:pointer}
+button.p{background:var(--act);color:var(--onact)}button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+main{max-width:620px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+#hud{display:flex;align-items:center;gap:14px;min-height:48px;margin-bottom:8px;font-weight:700;font-variant-numeric:tabular-nums}
+#hud span:nth-child(2){flex:1}#hearts{color:var(--act);font-size:22px;letter-spacing:2px}#hud button{min-width:48px;padding:8px}
+#scene{display:block;width:100%;height:190px;border-radius:24px}
+#view{text-align:center;padding-top:16px}
+#wheel{display:block;width:min(100%,330px,48vh);aspect-ratio:1;margin:0 auto 14px}
+.wide{display:block;width:100%;margin-top:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.card{background:var(--ink);color:#3a1828;border-radius:24px;padding:22px 20px;margin-top:4px;animation:in .35s}
+.card .who{font-weight:700;color:#8b2f50}.card .big{font-size:clamp(23px,6.4vw,30px);line-height:1.22;margin:8px 0 12px}
+.card .clock{font-size:46px;font-variant-numeric:lining-nums tabular-nums}.card .clock.low{color:#b3261e}
+.bar{height:10px;border-radius:9px;background:#e6c9ce;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:#a8456a}
+.mute{color:var(--mute)}.left{text-align:left}ol{padding-left:22px;margin:10px 0}li{margin:5px 0}
+label{display:block;font-weight:600;margin-top:16px}label small{display:block;font-weight:400;color:var(--mute)}
+input[type=text],textarea{display:block;width:100%;margin-top:6px;padding:11px 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg)}
+label.c{display:flex;gap:12px;align-items:center;min-height:44px}label.c input{width:24px;height:24px;accent-color:var(--act);flex:none}
+#err{color:var(--hot)}table{width:100%;border-collapse:collapse;margin:14px 0;text-align:left}td{padding:9px 4px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}td:last-child{text-align:right;font-weight:700;white-space:nowrap}
+dialog{border:0;border-radius:20px;background:var(--bg);color:var(--ink);width:min(400px,calc(100vw - 32px));padding:24px;text-align:center}dialog::backdrop{background:#21050fd9}
+@keyframes in{from{transform:translateY(24px) rotate(-2deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card{animation:none}}
+</style></head><body><main>
+<div id="hud" hidden><span id="hearts" role="img"></span><span id="level"></span><span id="score"></span><button id="pause" aria-label="Pause">❚❚</button></div>
+<canvas id="scene" role="img" aria-label="Eure Gruppe läuft durch die Nacht zum Blumenbogen"></canvas>
+<div id="view"></div></main>
+<dialog id="menu" aria-labelledby="mt"><h2 id="mt">Pause</h2><button class="p wide" id="go">Weiter</button><button class="wide" id="snd"></button><button class="wide" id="quit">Zur Startseite</button></dialog>
+<script>
+// ---------- Zum Anpassen ----------
+const HERZEN=3, JOKER=3, PRO_LEVEL=4;           // Fehlversuche, Kartentausch, geschaffte Challenges je Level
+const LEVEL=['Warm werden','Jetzt wird’s mutig','Großes Finale'], PUNKTE=[10,20,30], HERZ_BONUS=20;
+// [Sekunden, Text, 1 = nur unterwegs]   {H} = Hauptperson, {S} = wer dran ist, {A} = jemand anderes aus der Runde
+const KARTEN=[[
+[45,'Nenne fünf Dinge, die {H} jeden Tag macht.'],
+[30,'Mach {H} nach, bis die Runde lacht.'],
+[30,'Steh auf einem Bein und summe den Hochzeitsmarsch.'],
+[60,'Erzähl, wie du {H} kennengelernt hast. Ein Detail ist gelogen, die Runde muss es finden.'],
+[45,'Stell pantomimisch ein Hobby von {H} dar, bis es jemand errät.'],
+[30,'Nenne zehn Dinge, die auf jeder Hochzeit vorkommen.'],
+[45,'Mach {A} drei ehrliche Komplimente, ohne zu lachen.'],
+[30,'Welches Essen bestellt {H} fast immer? Ein Versuch, {H} löst auf.'],
+[60,'Bau mit drei Leuten ein Hochzeitsfoto nach und haltet die Pose zehn Sekunden.'],
+[60,'Finde etwas Altes, etwas Neues und etwas Blaues in eurer Nähe.'],
+[60,'Finde einen Gegenstand, der als Brautstrauß durchgeht, und überreich ihn feierlich.',1],
+[60,'Lauf mit {A} im Gleichschritt Arm in Arm wie beim Einzug in die Kirche, 20 Schritte lang.',1]
+],[
+[60,'Halte eine Hochzeitsrede auf {H}. Das Wort „Liebe“ ist verboten.'],
+[60,'Erfinde mit {A} einen Eröffnungstanz und führt ihn vor.'],
+[45,'Sing den Refrain eines Liebeslieds. Mindestens eine Person muss mitsingen.'],
+[60,'Erzähl die peinlichste Geschichte mit {H}, die du erzählen darfst.'],
+[45,'Dichte einen Vierzeiler, in dem {H} vorkommt.'],
+[60,'Verkauf der Runde einen Gegenstand aus deiner Tasche als perfektes Hochzeitsgeschenk.'],
+[45,'Spiel mit {A} ein Ehepaar, das sich beim Möbelaufbau streitet.'],
+[30,'Welches Lied kann {H} komplett mitsingen? Ein Versuch, {H} löst auf.'],
+[45,'Lass die Runde drei Runden Schere, Stein, Papier gegen dich spielen. Du musst eine gewinnen.'],
+[90,'Frag nett jemanden nach einem Ehetipp in einem Satz und trag ihn der Runde vor.',1],
+[90,'Organisiere ein Gruppenfoto: Frag nett jemanden, ob er oder sie euch mit einem zweiten Handy fotografiert.',1],
+[60,'Kommentiere eine Minute lang wie im Fußballstadion, was {H} gerade tut.',1]
+],[
+[90,'Spiel mit {A} den Heiratsantrag nach, so wie er wirklich war. {H} vergibt die Note.'],
+[60,'Dirigiere die ganze Runde: Ihr singt gemeinsam ein Ständchen für {H}.'],
+[60,'Sprich eine Minute lang nur in Reimen. Die Runde stellt dir Fragen.'],
+[60,'Halte einen Trinkspruch auf {H}, bei dem einer gerührt ist und einer lacht. Das Getränk ist egal.'],
+[60,'Sag das Leben von {H} in zehn Jahren voraus. Drei Vorhersagen, {H} muss einer zustimmen.'],
+[60,'Erfinde mit {A} einen Gruppen-Handschlag mit fünf Bewegungen und macht ihn fehlerfrei vor.'],
+[60,'Führ einen Werbespot auf: Warum ist {H} der beste Fang der Welt?'],
+[45,'Sag {H} etwas, das du schon immer mal sagen wolltest. Etwas Schönes!'],
+[60,'Erzähl die Liebesgeschichte des Brautpaars als Filmtrailer mit tiefer Stimme.'],
+[90,'Bring die Runde dazu, mitten auf dem Weg zehn Sekunden gemeinsam zu tanzen.',1],
+[90,'Stellt aus der ganzen Gruppe ein Herz. {S} gibt die Kommandos.',1]
+]];
+// Karten, wenn die Hauptperson selbst dran ist
+const KARTEN_H=[[
+[45,'Nenne drei Dinge, die du an {A} magst.'],
+[30,'Wie hieß euer erstes gemeinsames Urlaubsziel? Alle raten gleichzeitig, eine Person muss richtigliegen.'],
+[45,'Stell pantomimisch dar, wie ihr euch kennengelernt habt. Die Runde rät.'],
+[30,'Nenne acht Gäste eurer Hochzeit, deren Vornamen verschiedene Anfangsbuchstaben haben.'],
+[30,'Übe dein Jawort in drei Stimmungen: verliebt, erschrocken und wie im Actionfilm.']
+],[
+[60,'Ruf dir drei Macken deines Lieblingsmenschen ins Gedächtnis und erklär, warum sie liebenswert sind.'],
+[60,'Tanz deinen Eröffnungstanz mit {A} zur Probe.'],
+[45,'Erzähl zwei Wahrheiten und eine Lüge über eure Beziehung. Die Runde muss die Lüge finden.'],
+[45,'Erkenn mit geschlossenen Augen drei Leute nur an der Stimme. Sie dürfen sich verstellen.'],
+[45,'Mach drei Leute aus der Runde nach. Alle müssen erraten werden.']
+],[
+[60,'Gib der Runde dein Eheversprechen in höchstens drei Sätzen.'],
+[60,'Halte eine Dankesrede an deine Leute, als hättest du einen Oscar gewonnen.'],
+[60,'Verrate, in welchem Moment du wusstest: Das ist die richtige Person.'],
+[60,'Erfinde für jede Person in der Runde einen Hochzeitstitel, zum Beispiel „Ministerin für Konfetti“.'],
+[60,'Sing mit der ganzen Runde das Lied, das am besten zu eurer Beziehung passt.']
+]];
+const ZEIT_EIGENE=60;
+// ---------- Regeln (ohne Anzeige) ----------
+const KEY='trauzeugen-spiel',rnd=a=>a[Math.floor(Math.random()*a.length)];
+const lvl=s=>Math.min(2,Math.floor(s.pos/PRO_LEVEL)),over=s=>s.hearts<=0||s.pos>=PRO_LEVEL*3;
+const newGame=(h,names,own,out)=>({h,own,out,pl:[h,...names].map(n=>({n,t:0,p:0})),pos:0,hearts:HERZEN,jokers:JOKER,score:0,used:[],phase:'spin',cur:-1,card:null});
+// Wer am seltensten dran war, kommt in die Auswahl. So kommt niemand zu kurz.
+function pick(s){const m=Math.min(...s.pl.map(p=>p.t));s.cur=rnd(s.pl.map((p,i)=>i).filter(i=>s.pl[i].t===m));return s.cur}
+function draw(s){const L=lvl(s),hero=s.cur===0,base=(hero?KARTEN_H:KARTEN)[L].filter(c=>s.out||!c[2]).map(c=>[c[0],c[1]]),own=hero?[]:s.own.map(t=>[ZEIT_EIGENE,t]);
+ const free=a=>a.filter(c=>!s.used.includes(c[1]));let pool=free(own).length&&Math.random()<.5?free(own):free(base);
+ if(!pool.length)pool=base.filter(c=>c[1]!==s.card?.raw);
+ const[sec,raw]=rnd(pool),other=rnd(s.pl.filter((p,i)=>i!==s.cur&&i!==0)).n;s.used.push(raw);
+ const f={H:s.h,S:s.pl[s.cur].n,A:other};s.card={sec,raw,text:raw.replace(/\{([HSA])\}/g,(_,k)=>f[k])};s.phase='card'}
+function judge(s,ok){const L=lvl(s),p=s.pl[s.cur];p.t++;if(ok){s.pos++;s.score+=PUNKTE[L];p.p+=PUNKTE[L]}else s.hearts--;
+ if(over(s)){if(s.hearts>0)s.score+=s.hearts*HERZ_BONUS;s.phase='end'}else s.phase=lvl(s)>L?'level':'spin'}
+function swap(s){if(s.jokers<1)return;s.jokers--;draw(s)}
+// ---------- Speicher ----------
+let mem={};try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
+function planner(){try{const o=JSON.parse(localStorage.getItem('trauzeugen-planer'))||{};return Object.values(o).filter(x=>x?.kind==='guest'&&x.status==='Dabei').map(x=>String(x.title))}catch{return[]}}
+// ---------- Anzeige ----------
+const $=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let S=null,title=true,left=0,run=false,lastT=0,lastSec=0,rot=0,spin=null;
+function view(html,focus){$('view').innerHTML=html;if(focus)$(focus)?.focus({preventScroll:true})}
+function hud(){$('hud').hidden=title;if(title)return;$('hearts').textContent='♥'.repeat(S.hearts)+'♡'.repeat(HERZEN-S.hearts);$('hearts').setAttribute('aria-label',S.hearts+' von '+HERZEN+' Herzen');
+ $('level').textContent=`Level ${lvl(S)+1} · ${Math.min(S.pos,PRO_LEVEL*3)}/${PRO_LEVEL*3}`;$('score').textContent='★ '+S.score}
+function show(){run=false;hud();save();if(title)return home();
+ const s=S,p=s.pl[s.cur];
+ if(s.phase==='spin'){view(`<canvas id="wheel" role="img" aria-label="Glücksrad mit allen Namen"></canvas><button class="p wide" id="spin">Rad drehen</button>`,'spin');drawWheel();$('spin').onclick=spinIt}
+ else if(s.phase==='card'){left=s.card.sec;view(`<div class="card"><div class="who">${esc(p.n)} ist dran · ${PUNKTE[lvl(s)]} Punkte</div><div class="big">${esc(s.card.text)}</div><div class="clock" id="clock"></div><div class="bar"><i id="tb"></i></div></div><div id="ctl"><button class="p wide" id="start">Zeit starten</button>${s.jokers?`<button class="wide" id="joker">Andere Karte (noch ${s.jokers})</button>`:''}</div>`,'start');clock();
+  $('start').onclick=()=>{run=true;lastT=performance.now();lastSec=Math.ceil(left);snd('go');$('ctl').innerHTML=`<div class="two"><button id="no">Gekniffen</button><button class="p" id="yes">Geschafft!</button></div><p class="mute">Die Runde entscheidet, ob es zählt.</p>`;$('yes').onclick=()=>done(true);$('no').onclick=()=>done(false);$('yes').focus({preventScroll:true})};
+  if($('joker'))$('joker').onclick=()=>{swap(s);snd('tick');show()}}
+ else if(s.phase==='level'){view(`<h2>Level ${lvl(s)+1}: ${LEVEL[lvl(s)]}</h2><p>Stark! Ab jetzt gibt es ${PUNKTE[lvl(s)]} Punkte pro Challenge.</p><button class="p wide" id="next">Weiter geht’s</button>`,'next');$('next').onclick=()=>{s.phase='spin';show()}}
+ else{const win=s.hearts>0,rec=s.score>(mem.best||0);if(rec){mem.best=s.score;save()}
+  const r=[...s.pl].sort((a,b)=>b.p-a.p);view(`<h1>${win?'Ihr seid am Ziel!':'Keine Herzen mehr'}</h1><p>${win?`${esc(s.h)} ist bereit für die Hochzeit.`:`Ihr habt ${s.pos} von ${PRO_LEVEL*3} Challenges geschafft. Gleich noch mal?`}</p><div class="big" style="font-size:44px;color:var(--gold)">★ ${s.score}</div><p class="mute">${rec?'Neuer Rekord!':'Euer Rekord: '+mem.best}</p><table>${r.map(x=>`<tr><td>${esc(x.n)}</td><td>${x.p} Punkte</td></tr>`).join('')}</table><button class="p wide" id="again">Noch mal</button><button class="wide" id="home">Zur Startseite</button>`,'again');
+  $('again').onclick=()=>begin(s.h,s.pl.slice(1).map(x=>x.n),s.own,s.out);$('home').onclick=()=>{title=true;show()}}}
+function begin(h,n,own,out){S=mem.game=newGame(h,n,own,out);title=false;X=0;scrollTo(0,0);show()}
+function done(ok){if(!run)return;run=false;judge(S,ok);if(ok){snd(S.phase==='end'?'win':'ok');burst(S.phase==='end'?140:50)}else{snd('no');shake=calm?0:1}show()}
+function home(){const c=mem.cfg||{},g=mem.game,open=g&&!over(g);
+ view(`<h1>JGA-Challenge</h1><p>Bringt die Hauptperson gemeinsam zum Blumenbogen.</p>${open?`<button class="p wide" id="cont">Weiterspielen mit ${esc(g.h)} (${g.pos}/${PRO_LEVEL*3})</button>`:''}${mem.best?`<p class="mute">Euer Rekord: ★ ${mem.best}</p>`:''}
+ <div class="left"><ol><li>Rad drehen: Es bestimmt, wer dran ist.</li><li>Challenge schaffen, bevor die Zeit abläuft.</li><li>Gekniffen kostet ein Herz. Ihr habt ${HERZEN}.</li></ol>
+ <form id="f"><label>Wer heiratet?<input type="text" id="h" maxlength="24" autocomplete="off" value="${esc(c.h)}"></label>
+ <label>Wer spielt mit?<small>Ein Name pro Zeile, mindestens zwei. Wer im Planer beim JGA „Dabei“ ist, steht schon hier.</small><textarea id="n" rows="5">${esc((c.n||planner()).join('\n'))}</textarea></label>
+ <label>Eigene Challenges<small>Freiwillig, eine pro Zeile. {H} wird zum Namen der Hauptperson.</small><textarea id="o" rows="3" placeholder="Zeig das älteste Foto mit {H} auf deinem Handy.">${esc((c.own||[]).join('\n'))}</textarea></label>
+ <label class="c"><input type="checkbox" id="u" ${c.out===false?'':'checked'}>Wir sind draußen unterwegs</label>
+ <p id="err" role="alert"></p><button class="${open?'':'p '}wide">${open?'Neues Spiel starten':'Los geht’s'}</button></form><p style="text-align:center;margin-top:18px"><a href="./#jga">Zurück zum Planer</a></p></div>`);
+ if(open)$('cont').onclick=()=>{S=g;title=false;X=S.pos;snd('go');scrollTo(0,0);show()};
+ $('f').onsubmit=e=>{e.preventDefault();const lines=(i,l)=>[...new Set($(i).value.split('\n').map(x=>x.trim().slice(0,l)).filter(Boolean))],h=$('h').value.trim(),n=lines('n',24).filter(x=>x.toLowerCase()!==h.toLowerCase()),own=lines('o',200);
+  if(!h){$('err').textContent='Trag ein, wer heiratet.';$('h').focus();return}if(n.length<2){$('err').textContent='Trag mindestens zwei Mitspielende ein.';$('n').focus();return}
+  mem.cfg={h,n,own,out:$('u').checked};snd('go');begin(h,n,own,mem.cfg.out)}}
+function clock(){const c=$('clock');if(!c)return;const s=Math.ceil(left);c.textContent=left>0?`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`:'Zeit um!';c.classList.toggle('low',s<=10);$('tb').style.width=Math.max(0,left/S.card.sec*100)+'%'}
+// Glücksrad
+const COL=['#dc90a8','#d6b966','#a8456a','#8fae8b','#ffb08f','#7f6fa8'];
+function drawWheel(){const c=$('wheel');if(!c)return;const w=c.clientWidth,d=devicePixelRatio||1;if(c.width!==Math.round(w*d))c.width=c.height=Math.round(w*d);const g=c.getContext('2d'),n=S.pl.length,a=Math.PI*2/n,r=w/2-10;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,w,w);
+ g.save();g.translate(w/2,w/2+4);g.rotate(rot);S.pl.forEach((p,i)=>{let k=i%COL.length;if(i===n-1&&n>1&&k===0)k=3;g.beginPath();g.moveTo(0,0);g.arc(0,0,r-4,i*a,(i+1)*a);g.fillStyle=COL[k];g.fill();g.strokeStyle='#431f31';g.lineWidth=2;g.stroke();
+  g.save();g.rotate((i+.5)*a);g.fillStyle=k===2||k===5?'#fff':'#2a1019';g.textAlign='right';g.textBaseline='middle';g.font=`700 ${Math.max(9,Math.min(17,r*a*.55))}px Figtree,sans-serif`;let t=(i===0?'♛ ':'')+p.n;const max=r-46;while(t.length>2&&g.measureText(t).width>max)t=t.slice(0,-2)+'…';g.fillText(t,r-16,0);g.restore()});
+ g.beginPath();g.arc(0,0,20,0,7);g.fillStyle='#fbeae7';g.fill();g.restore();g.beginPath();g.moveTo(w/2-13,0);g.lineTo(w/2+13,0);g.lineTo(w/2,26);g.fillStyle='#fbeae7';g.fill();g.strokeStyle='#431f31';g.lineWidth=2;g.stroke()}
+function spinIt(){if(spin)return;$('spin').disabled=$('pause').disabled=true;const i=pick(S),a=Math.PI*2/S.pl.length,T=Math.PI*2;let to=-Math.PI/2-(i+.2+Math.random()*.6)*a;rot%=T;while(to<rot+T*(calm?0:4))to+=T;spin={from:rot,to,t:performance.now(),d:calm?400:3200,n:-1}}
+function spinStep(t){const k=Math.min(1,(t-spin.t)/spin.d),e=1-(1-k)**3;rot=spin.from+(spin.to-spin.from)*e;const n=Math.floor(rot/(Math.PI*2/S.pl.length));if(n!==spin.n){spin.n=n;snd('tick')}drawWheel();
+ if(k===1){spin=null;$('pause').disabled=false;draw(S);snd('ok');show()}}
+// Pause und Ton
+function pause(){if(title||spin||$('menu').open)return;tick(performance.now());$('snd').textContent=mem.mute?'Ton ist aus':'Ton ist an';$('menu').showModal()}
+$('pause').onclick=pause;$('go').onclick=()=>$('menu').close();$('menu').onclose=()=>lastT=performance.now();
+$('snd').onclick=()=>{mem.mute=!mem.mute;save();$('snd').textContent=mem.mute?'Ton ist aus':'Ton ist an'};
+$('quit').onclick=()=>{$('menu').close();title=true;show();scrollTo(0,0)};
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='p'&&!title&&!$('menu').open)pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)pause()});
+let ac;function snd(k){if(mem.mute)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const N={tick:[[900,0,.03]],go:[[440,0,.1],[660,.1,.15]],ok:[[523,0,.1],[659,.1,.1],[784,.2,.2]],no:[[220,0,.18],[165,.18,.3]],end:[[330,0,.2],[330,.25,.2],[330,.5,.4]],win:[[523,0,.15],[659,.15,.15],[784,.3,.15],[1047,.45,.5]]}[k];
+ for(const[f,at,d]of N){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=k==='no'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.14,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}}catch{}}
+function tick(t){if(!run||$('menu').open)return;const was=left;left-=(t-lastT)/1000;lastT=t;const s=Math.ceil(left);if(s!==lastSec){lastSec=s;if(s<=5&&s>0)snd('tick')}if(was>0&&left<=0){snd('end');navigator.vibrate?.(300)}clock()}
+// ---------- Szene ----------
+let X=0,shake=0,parts=[];const cv=$('scene'),g=cv.getContext('2d'),STEP=120;
+const SKY=[['#5a2b4a','#e08a7a'],['#241a3d','#8a4268'],['#170f2b','#4d2a5e']];
+function burst(n){if(calm)return;const w=cv.clientWidth;for(let i=0;i<n;i++)parts.push({x:w*.5,y:110,vx:(Math.random()-.5)*7,vy:-Math.random()*6-1,c:rnd(COL),l:1,r:Math.random()*6})}
+function person(x,y,c,hero,t,walk){const s=walk?Math.sin(t/90+x):0,b=calm?0:walk?Math.abs(s)*3:Math.sin(t/400+x)*1.2;g.save();g.translate(x,y);g.fillStyle='#0006';g.beginPath();g.ellipse(0,1,13,4,0,0,7);g.fill();g.translate(0,-b);g.lineCap='round';
+ g.strokeStyle='#20131b';g.lineWidth=5;g.beginPath();g.moveTo(-3,-16);g.lineTo(-3+s*7,-1);g.moveTo(3,-16);g.lineTo(3-s*7,-1);g.stroke();
+ g.strokeStyle=c;g.lineWidth=4;g.beginPath();g.moveTo(-7,-33);g.lineTo(-12-s*5,-21);g.moveTo(7,-33);g.lineTo(hero?15:12+s*5,hero?-43:-21);g.stroke();
+ g.fillStyle=c;g.beginPath();g.roundRect(-8,-38,16,25,6);g.fill();if(hero){g.strokeStyle='#d6b966';g.lineWidth=4;g.beginPath();g.moveTo(-6,-35);g.lineTo(6,-17);g.stroke()}
+ g.fillStyle=hero?'#f0c3a4':['#8d5a3c','#f0c3a4','#c98d66'][Math.abs(Math.round(x))%3];g.beginPath();g.arc(0,-46,8,0,7);g.fill();g.fillStyle='#2a1019';g.beginPath();g.arc(0,-48,8,Math.PI,0);g.fill();g.beginPath();g.arc(3,-45,1.2,0,7);g.fill();
+ if(hero){g.fillStyle='#f2d36b';g.beginPath();g.moveTo(-8,-54);g.lineTo(-9,-64);g.lineTo(-4,-59);g.lineTo(0,-66);g.lineTo(4,-59);g.lineTo(9,-64);g.lineTo(8,-54);g.fill()}g.restore()}
+function scene(t){const w=cv.clientWidth,h=190,d=devicePixelRatio||1;if(cv.width!==Math.round(w*d)||cv.height!==h*d){cv.width=Math.round(w*d);cv.height=h*d}
+ const goal=S&&!title?S.pos:0,walk=Math.abs(goal-X)>.01;X+=calm?goal-X:Math.sign(goal-X)*Math.min(.014,Math.abs(goal-X));const cam=X*STEP,L=S&&!title?lvl(S):0;g.setTransform(d,0,0,d,0,0);
+ const sky=g.createLinearGradient(0,0,0,150);sky.addColorStop(0,SKY[L][0]);sky.addColorStop(1,SKY[L][1]);g.fillStyle=sky;g.fillRect(0,0,w,h);if(shake>0){g.translate(Math.sin(t/18)*9*shake,0);shake-=.04}
+ g.fillStyle='#fbeae7';for(let i=0;i<24;i++){g.globalAlpha=.25+.3*Math.abs(Math.sin(t/900+i));g.fillRect((i*97)%w,(i*41)%70,2,2)}g.globalAlpha=1;g.beginPath();g.arc(w-46,38,15,0,7);g.fill();
+ for(const[sp,base,col]of[[.25,112,'#3a1f3d'],[.55,128,'#2c1730']]){const o=cam*sp,a=Math.floor(o/54);for(let i=a-1;i<a+w/54+2;i++){const x=i*54-o,bh=36+((i*37)%5+5)%5*9;g.fillStyle=col;g.fillRect(x,base-bh,52,bh+30);g.beginPath();g.moveTo(x-3,base-bh);g.lineTo(x+26,base-bh-16);g.lineTo(x+55,base-bh);g.fill();g.fillStyle='#f2c879';for(let k=0;k<4;k++)if((i*7+k*3)%4)g.fillRect(x+10+(k%2)*22,base-bh+9+(k>>1)*17,8,9)}}
+ g.fillStyle='#4a5a48';g.fillRect(-20,138,w+40,12);g.fillStyle='#6b4a55';g.fillRect(-20,147,w+40,50);g.fillStyle='#7d5964';for(let i=Math.floor(cam/34)-1;i<cam/34+w/34+1;i++)for(let k=0;k<3;k++){g.beginPath();g.roundRect(i*34-cam+(k%2)*17,151+k*14,29,10,4);g.fill()}
+ for(let i=Math.floor(cam/150)-1;i<cam/150+w/150+1;i++){const x=i*150-cam;g.fillStyle='#1d1018';g.fillRect(x,84,4,62);const gl=g.createRadialGradient(x+2,82,2,x+2,82,34);gl.addColorStop(0,'#ffe2a0cc');gl.addColorStop(1,'#ffe2a000');g.fillStyle=gl;g.fillRect(x-34,46,72,72);g.fillStyle='#fff0c4';g.beginPath();g.arc(x+2,82,5,0,7);g.fill();
+  for(let k=1;k<9;k++){g.fillStyle=COL[k%5];g.beginPath();g.arc(x+2+k*16.7,84+Math.sin(k/9*Math.PI)*16,2.6,0,7);g.fill()}}
+ const hx=w*.5,ax=hx+PRO_LEVEL*3*STEP-cam;if(ax<w+80){g.strokeStyle='#5f7a5a';g.lineWidth=9;g.beginPath();g.moveTo(ax-36,162);g.lineTo(ax-36,98);g.arc(ax,98,36,Math.PI,0);g.lineTo(ax+36,162);g.stroke();for(let i=0;i<=22;i++){const q=i/22*3.9-.38,x=q<0?-36:q>Math.PI?36:-Math.cos(q)*36,y=q<0?98-q*160:q>Math.PI?98+(q-Math.PI)*160:98-Math.sin(q)*36;g.fillStyle=COL[i%5];g.beginPath();g.arc(ax+x,y,6,0,7);g.fill();g.fillStyle='#fff6';g.beginPath();g.arc(ax+x-1,y-1,2.2,0,7);g.fill()}}
+ const crew=S&&!title?Math.min(4,S.pl.length-1):3;for(let i=crew;i>0;i--)person(hx-i*30,170+(i%2)*6,COL[(i+1)%COL.length],false,t,walk);person(hx,172,'#fbeae7',true,t,walk);
+ parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.16;p.l-=.012;p.r+=.2;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.c;g.fillRect(-4,-2,8,5);g.restore()}}
+function loop(t){tick(t);if(spin)spinStep(t);scene(t);requestAnimationFrame(loop)}
+addEventListener('resize',()=>drawWheel());document.fonts?.ready.then(()=>drawWheel());
+show();requestAnimationFrame(loop);
+</script></body></html>
