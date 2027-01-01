@@ -7,6 +7,8 @@ Läuft ohne Anmeldung und auch offline. Alle Einträge bleiben im Browser des je
 
 `spiel.html` ist die JGA-Challenge, ein Partyspiel für ein gemeinsames Handy. Karten, Herzen und Punkte stehen oben im Skript.
 
+`missionen.html` ist „Geheime Missionen“, ein eigenständiges Partyspiel ohne Bezug zum Planer, für 3 bis 12 Leute mit einem Handy. Punkte, Zeiten und Missionen stehen oben im Skript.
+
 ## Veröffentlichen mit GitHub Pages
 
 Im Repository unter Settings > Pages als Quelle „Deploy from a branch“ wählen, dann `main` und `/ (root)`.

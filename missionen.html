@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Geheime Missionen</title><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#12332f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2312332f'/%3E%3Cpath d='M3 17h26v3H3zM9 17l2-9h10l2 9z' fill='%23f2b632'/%3E%3C/svg%3E">
+<style>
+@font-face{font-family:Figtree;src:url(figtree-latin-wght-normal.woff2) format("woff2");font-weight:300 900;font-display:swap}
+:root{--bg:#12332f;--soft:#1e4842;--line:#3c6a62;--ink:#f7f0dc;--mute:#a9c4b8;--act:#f2b632;--dark:#1c2321;--paper:#f0dfb4;--red:#b8321f;--hot:#ffab91}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{margin:0;font-weight:900;line-height:1.08;letter-spacing:-.02em;overflow-wrap:anywhere}h1{font-size:clamp(38px,11vw,56px)}h2{font-size:30px}p{margin:8px 0}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:48px;border:0;border-radius:10px;padding:10px 18px;background:var(--soft);font-weight:700;cursor:pointer;touch-action:manipulation}
+button.p{background:var(--act);color:var(--dark)}button.r{background:var(--red);color:#fff}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+main{max-width:620px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom))}
+#hud{display:flex;align-items:center;gap:12px;min-height:48px;margin-bottom:8px;font-weight:700}#hud span{flex:1}#hud button{width:48px;padding:8px}
+#scene{display:block;width:100%;height:210px;border-radius:16px;margin-bottom:16px}
+.wide{display:block;width:100%;margin-top:10px}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.mute{color:var(--mute)}ol{padding-left:22px;margin:12px 0}li{margin:6px 0}
+label,legend{display:block;font-weight:700;padding:0}small{display:block;font-weight:400;font-size:15px;color:var(--mute)}fieldset{border:0;margin:20px 0 0;padding:0}
+input[type=text],textarea{display:block;width:100%;padding:11px 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg)}textarea{margin-top:6px}
+.add{display:grid;grid-template-columns:1fr auto;gap:8px;margin-top:6px}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#chips button{min-height:44px;padding:6px 14px;overflow-wrap:anywhere}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}.seg label{position:relative}.seg input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}.seg span{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:10px;background:var(--soft);font-size:15px}.seg input:checked+span{background:var(--act);color:var(--dark)}.seg input:focus-visible+span{outline:3px solid var(--hot);outline-offset:2px}
+#err{color:var(--hot)}
+.file{display:flex;flex-direction:column;justify-content:center;width:100%;min-height:270px;margin-top:18px;padding:26px 22px;border-radius:4px 14px 14px 14px;background:#d9b873;color:var(--dark);text-align:center;font-weight:700;font-size:19px;line-height:1.35;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;position:relative}
+.file::before{content:"";position:absolute;left:0;top:-13px;width:38%;height:16px;border-radius:9px 9px 0 0;background:inherit}
+.file b{display:block;font-size:30px;font-weight:900;color:var(--red);line-height:1.1;margin-bottom:10px}
+.file.open{background:var(--paper)}.file.open span{font-size:clamp(22px,6vw,27px);font-weight:800;line-height:1.25;overflow-wrap:anywhere}
+dialog .file{min-height:200px}
+#clock{font-size:60px;font-weight:900;line-height:1;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.03em}#clock.low{color:var(--hot)}
+.list{display:grid;gap:8px;margin:16px 0}.row{display:grid;grid-template-columns:36px 1fr auto;gap:12px;align-items:center;text-align:left;width:100%;min-height:58px;padding:8px 14px;border-radius:10px;background:var(--soft)}
+.row i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;color:var(--dark)}.row strong{overflow-wrap:anywhere;line-height:1.25}.row em{font-style:normal;font-weight:800}
+.ok{color:var(--act)}.weg,.miss{color:var(--hot)}
+dialog{border:0;border-radius:18px;background:var(--bg);color:var(--ink);width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;padding:22px}dialog::backdrop{background:#061311d9}
+.say{background:var(--paper);color:var(--dark);border-radius:10px;padding:16px;font-weight:800;font-size:20px;line-height:1.3;margin:14px 0;overflow-wrap:anywhere}
+</style></head><body><main>
+<div id="hud" hidden><span id="lv"></span><button id="pause" aria-label="Pause">❚❚</button></div>
+<canvas id="scene" role="img" aria-label="Agentinnen und Agenten schleichen über eine Party, ein Suchscheinwerfer wandert durch den Raum"></canvas>
+<div id="view"></div></main>
+<dialog id="menu" aria-labelledby="mt"><h2 id="mt">Pause</h2><p class="mute">Die Zeit steht still.</p><button class="p wide" id="go">Weiter</button><button class="wide" id="snd"></button><button class="wide" id="quit">Zur Startseite</button></dialog>
+<dialog id="sheet"></dialog>
+<script>
+// ---------- Zum Anpassen ----------
+const RUNDEN=['Leicht','Knifflig','Heikel'], PUNKTE=[10,20,30]; // Punkte für eine erfüllte Mission je Runde
+const FANG=[10,15,20], FEHLER=5, VERDACHT=2;                   // Punkte fürs Enttarnen, Abzug bei falschem Verdacht, Verdächte je Runde
+const MAX=12, MINUTEN=[10,20,40,0];                            // 0 = ohne Zeitlimit
+// {A} = eine andere Person aus der Runde. Je Runde mindestens 14 Missionen.
+const MISSIONEN=[[
+'Bring {A} dazu, dir etwas zu bringen.',
+'Bring {A} dazu, dir die Uhrzeit zu sagen.',
+'Bring {A} dazu, dir etwas auf dem Handy zu zeigen.',
+'Mach {A} drei Komplimente, verteilt auf drei Gespräche.',
+'Sag in drei verschiedenen Gesprächen das Wort „sensationell“.',
+'Bring {A} dazu, den Platz zu wechseln.',
+'Sitz oder steh fünf Minuten lang genauso da wie {A}.',
+'Bring {A} dazu, von einem Urlaub zu erzählen.',
+'Bring zwei Leute dazu, sich die Hände zu schütteln.',
+'Gib {A} einen Spitznamen und verwende ihn dreimal.',
+'Bring {A} dazu, dir einen Film oder eine Serie zu empfehlen.',
+'Lass dir von drei Leuten ein High Five geben.',
+'Bring {A} dazu, etwas zu probieren, das du anbietest.',
+'Erzähl jemandem eine Neuigkeit über Pinguine. Sie darf erfunden sein.',
+'Bring {A} dazu, etwas kurz für dich zu halten.'
+],[
+'Bring {A} dazu, ein Lied zu summen oder zu singen.',
+'Überzeuge {A} von einer völlig erfundenen Tatsache.',
+'Lass einen Gegenstand von {A} unbemerkt an einen anderen Platz im Raum wandern.',
+'Bring {A} dazu, ein Tier nachzumachen.',
+'Bring zwei Leute dazu, über Käse zu diskutieren.',
+'Bring {A} dazu, dir einen Witz zu erzählen.',
+'Antworte {A} dreimal hintereinander mit einer Gegenfrage.',
+'Bring {A} dazu, dreimal „nein“ zu sagen.',
+'Bring {A} dazu, aufzustehen und aus dem Fenster oder zur Tür zu schauen.',
+'Starte ein Gruppenfoto, bei dem alle eine Grimasse ziehen.',
+'Bau in ein Gespräch eine Liedzeile ein, ohne dass jemand sie erkennt.',
+'Bring {A} dazu, von einem peinlichen Moment zu erzählen.',
+'Bring {A} dazu, mit dir um eine Kleinigkeit zu wetten.',
+'Stell {A} eine Frage und schaff es, dass mindestens drei Leute sie beantworten.',
+'Bring {A} dazu, dir etwas beizubringen.'
+],[
+'Bring {A} dazu, mit dir zu tanzen, mindestens zehn Sekunden.',
+'Bring die ganze Runde dazu, gleichzeitig zu klatschen.',
+'Bring {A} dazu, etwas anzuziehen, das nicht {A} gehört, zum Beispiel eine Mütze oder Jacke.',
+'Bring mindestens drei Leute dazu, gemeinsam ein Lied zu singen.',
+'Sprich drei Minuten lang mit leichtem Akzent, ohne darauf angesprochen zu werden.',
+'Bring {A} dazu, dir ein Geheimversprechen mit dem kleinen Finger zu geben.',
+'Bring {A} dazu, eine kurze Rede zu halten oder einen Toast auszusprechen.',
+'Bring zwei Leute dazu, die Plätze miteinander zu tauschen.',
+'Versteck drei Servietten oder Zettel bei {A}, ohne erwischt zu werden.',
+'Bring {A} dazu, eine andere Person für deine Mission zu verdächtigen.',
+'Bring die Runde dazu, zehn Sekunden lang völlig still zu sein.',
+'Bring {A} dazu, eine Yogaübung oder Kniebeuge vorzumachen.',
+'Erfinde ein Wort und bring {A} dazu, es zu benutzen.',
+'Bring {A} dazu, jemandem aus der Runde ein Kompliment zu machen.',
+'Bring mindestens zwei Leute dazu, mit dir eine Welle zu machen wie im Stadion.'
+]];
+// ---------- Regeln (ohne Anzeige) ----------
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function newGame(names,own,min){const s={pl:names.map(n=>({n,pts:0,ok:0,fang:0,weg:0,swap:true})),own,min,round:0,used:[]};deal(s);return s}
+function assign(s,i){const p=s.pl[i],old=p.raw,held=s.pl.map(q=>q.raw),ok=a=>a.filter(m=>!held.includes(m)&&m!==old),fresh=a=>ok(a).filter(m=>!s.used.includes(m));
+ const own=fresh(s.own),base=fresh(MISSIONEN[s.round]),pool=own.length&&Math.random()<.4?own:base.length?base:ok(MISSIONEN[s.round]);
+ p.raw=rnd(pool);s.used.push(p.raw);p.text=p.raw.replaceAll('{A}',rnd(s.pl.filter(q=>q!==p)).n)}
+function deal(s){s.pl.forEach(p=>Object.assign(p,{raw:null,st:'open',v:VERDACHT,looks:0}));s.pl.forEach((p,i)=>assign(s,i));s.phase='hand';s.at=0}
+function swapM(s,i){if(!s.pl[i].swap)return;s.pl[i].swap=false;assign(s,i)}
+function handOn(s,now){if(++s.at>=s.pl.length){s.phase='field';s.end=s.min?now+s.min*60000:0;s.rest=null}}
+const check=s=>{if(s.pl.every(p=>p.st!=='open'))s.phase='reveal'};
+function claim(s,i,ok){const p=s.pl[i];if(p.st!=='open')return;if(ok){p.st='ok';p.ok++;p.pts+=PUNKTE[s.round]}else p.st='miss';check(s)}
+function accuse(s,i,by,right){const p=s.pl[i],b=s.pl[by];if(p.st!=='open'||b.v<1||i===by)return;if(right){p.st='weg';p.weg++;b.fang++;b.pts+=FANG[s.round]}else{b.v--;b.pts=Math.max(0,b.pts-FEHLER)}check(s)}
+function finish(s){s.pl.forEach(p=>{if(p.st==='open')p.st='miss'});s.phase='reveal'}
+function next(s){if(s.round>=RUNDEN.length-1)s.phase='end';else{s.round++;deal(s)}}
+// ---------- Speicher ----------
+const KEY='geheime-missionen';let mem={};try{mem=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(mem))}catch{}};
+// ---------- Anzeige ----------
+const $=i=>document.getElementById(i),esc=t=>String(t??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const COL=['#f2b632','#ef8a6b','#8ccfb4','#e9dcc0','#9db7ea','#d99bc4','#b9cf6a','#e0655a','#6fc3cf','#c9a27a','#c3b2f0','#f5d98b'];
+const ST={open:'verdeckt',ok:'erfüllt',weg:'enttarnt',miss:'gescheitert'};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let S=null,title=true,wake=null,lastSec=null;
+const view=h=>{$('view').innerHTML=h};
+const row=(p,i,right,tag='div')=>`<${tag} class="row" data-i="${i}"><i style="background:${COL[i%12]}">${esc([...p.n][0].toUpperCase())}</i><strong>${right[0]}</strong><em class="${right[2]||''}">${right[1]}</em></${tag}>`;
+// Mission nur sichtbar, solange der Finger draufliegt
+function holdCard(host,p,onSeen){host.innerHTML='<button type="button" class="file"></button>';const b=host.firstChild;let open=false;
+ const shut=()=>{open=false;b.classList.remove('open');b.innerHTML='<b>Streng geheim</b><span>Gedrückt halten zum Lesen</span>'};
+ const show=()=>{if(open)return;open=true;b.classList.add('open');b.innerHTML=`<span>${esc(p.text)}</span>`;snd('paper');onSeen?.()};shut();
+ b.onpointerdown=e=>{if(e.button)return;try{b.setPointerCapture(e.pointerId)}catch{}show()};b.onpointerup=b.onpointercancel=b.onlostpointercapture=b.onblur=shut;
+ b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();show()}};b.onkeyup=shut;b.oncontextmenu=e=>e.preventDefault()}
+addEventListener('blur',()=>document.activeElement?.classList.contains('file')&&document.activeElement.blur());
+function show(){save();$('hud').hidden=title;$('scene').hidden=!title&&(S.phase==='hand'||S.phase==='reveal');lock();if(title)return home();
+ $('lv').textContent=S.phase==='end'?'Auswertung':`Runde ${S.round+1} von 3 · ${RUNDEN[S.round]}`;({hand,field,reveal,end})[S.phase]()}
+function hand(){const s=S,p=s.pl[s.at];
+ view(`<h1>${esc(p.n)}</h1><p>Handy an ${esc(p.n)} geben. Alle anderen schauen weg!</p><div id="hc"></div><button class="p wide" id="ok" disabled>Gelesen, weitergeben</button>${p.swap?'<button class="wide" id="sw" disabled>Andere Mission (einmal pro Spiel)</button>':''}<p class="mute">Mission ${s.at+1} von ${s.pl.length} · ${PUNKTE[s.round]} Punkte</p>`);
+ holdCard($('hc'),p,()=>{$('ok').disabled=false;if($('sw'))$('sw').disabled=false});
+ $('ok').onclick=()=>{handOn(s,Date.now());snd(s.phase==='field'?'go':'tick');scrollTo(0,0);show()};if($('sw'))$('sw').onclick=()=>{swapM(s,s.at);snd('tick');show()}}
+function field(){const s=S;lastSec=null;
+ view(`<div id="clock" role="timer"></div><p style="text-align:center">Handy in die Mitte. Erfüllt eure Mission, ohne aufzufallen.</p><div class="list">${s.pl.map((p,i)=>row(p,i,[esc(p.n)+`<small>${p.pts} Punkte · ${p.v} ${p.v===1?'Verdacht':'Verdächte'} frei</small>`,ST[p.st],p.st],'button')).join('')}</div><p class="mute">Tippt auf einen Namen, wenn eine Mission erfüllt ist oder jemand verdächtigt wird.</p><button class="wide" id="fin">Runde beenden</button>`);
+ $('view').querySelectorAll('.row').forEach(b=>b.onclick=()=>sheet(+b.dataset.i));
+ $('fin').onclick=e=>{const b=e.currentTarget;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Wirklich beenden? Offene Missionen scheitern.';return}finish(s);snd('end');scrollTo(0,0);show()};clock()}
+const closeBtn='<button class="wide" id="x">Zurück</button>';
+function dlg(h){const d=$('sheet');d.innerHTML=h;if(!d.open)d.showModal();d.scrollTop=0;if($('x'))$('x').onclick=()=>d.close()}
+function sheet(i){const s=S,p=s.pl[i],n=esc(p.n);
+ if(p.st!=='open')return dlg(`<h2>${n}</h2><p class="${p.st}">Mission ${ST[p.st]}</p><div class="say">${esc(p.text)}</div>${closeBtn}`);
+ const can=s.pl.some((q,k)=>k!==i&&q.v>0);
+ dlg(`<h2>${n}</h2><button class="p wide" id="a">Ich bin ${n}: Mission erfüllt</button><button class="r wide" id="b" ${can?'':'disabled'}>${n} verdächtigen</button><button class="wide" id="c">Eigene Mission nachlesen</button><p class="mute">${p.looks?`In dieser Runde ${p.looks}-mal nachgelesen. Warst das wirklich du?`:'Noch nicht nachgelesen.'}</p>${closeBtn}`);
+ $('a').onclick=()=>{dlg(`<h2>Deckt ${n} jetzt auf?</h2><p>Die Mission wird für alle sichtbar. Danach entscheidet die Runde.</p><button class="p wide" id="y">Aufdecken</button>${closeBtn}`);
+  $('y').onclick=()=>{dlg(`<h2>Mission von ${n}</h2><div class="say">${esc(p.text)}</div><p>Hat ${n} das wirklich geschafft?</p><div class="two"><button id="no">Zählt nicht</button><button class="p" id="yes">Zählt!</button></div>`);$('yes').onclick=()=>{claim(s,i,true);after('ok',i)};$('no').onclick=()=>{claim(s,i,false);after('no',i)}}};
+ $('b').onclick=()=>{dlg(`<h2>Wer verdächtigt ${n}?</h2><p>Falscher Verdacht: ${FEHLER} Punkte weniger.</p><div class="list">${s.pl.map((q,k)=>k===i||q.v<1?'':row(q,k,[esc(q.n),q.v+' frei'],'button')).join('')}</div>${closeBtn}`);
+  $('sheet').querySelectorAll('.row').forEach(r=>r.onclick=()=>{const k=+r.dataset.i,b=esc(s.pl[k].n);
+   dlg(`<h2>${b} gegen ${n}</h2><p>${b} sagt laut, was die Mission ist. Dann prüft ${n} verdeckt und antwortet ehrlich.</p><div id="hc"></div><div class="two"><button id="no">Falscher Verdacht</button><button class="r" id="yes">Erwischt!</button></div>${closeBtn}`);
+   holdCard($('hc'),p);$('yes').onclick=()=>{accuse(s,i,k,true);after('no',i)};$('no').onclick=()=>{accuse(s,i,k,false);after('wrong',k)}})};
+ $('c').onclick=()=>{dlg(`<h2>Nur für ${n}</h2><div id="hc"></div>${closeBtn}`);let once=false;holdCard($('hc'),p,()=>{if(!once){once=true;p.looks++;save()}})}}
+function after(k,i){$('sheet').close();snd(k==='wrong'?'no':k);show();if(k==='ok')burst(i);else if(!calm)shake=1;if(k!=='ok')navigator.vibrate?.(120)}
+function reveal(){const s=S,last=s.round>=2;view(`<h1>Runde ${s.round+1} ist vorbei</h1><p>Das waren die Missionen.</p><div class="list">${s.pl.map((p,i)=>row(p,i,[esc(p.n)+`<small>${esc(p.text)}</small>`,ST[p.st],p.st])).join('')}</div><button class="p wide" id="nx">${last?'Zur Auswertung':`Runde ${s.round+2}: ${RUNDEN[s.round+1]}`}</button>`);
+ $('nx').onclick=()=>{next(s);snd(s.phase==='end'?'win':'go');scrollTo(0,0);show();if(s.phase==='end')for(let i=0;i<s.pl.length;i++)burst(i)}}
+function end(){const s=S,r=s.pl.map((p,i)=>({p,i})).sort((a,b)=>b.p.pts-a.p.pts),top=r[0].p.pts,w=r.filter(x=>x.p.pts===top).map(x=>esc(x.p.n));
+ if(!s.rec){s.rec=top>(mem.best?.pts||0)?2:1;if(s.rec===2)mem.best={pts:top,n:w.join(' und ')};save()}
+ const most=(k,t)=>{const m=Math.max(...s.pl.map(p=>p[k]));return m?`<li>${t}: ${s.pl.filter(p=>p[k]===m).map(p=>esc(p.n)).join(', ')} (${m})</li>`:''};
+ view(`<h1>${top?w.join(' und ')+(w.length>1?' gewinnen!':' gewinnt!'):'Alle aufgeflogen!'}</h1><p>${top?top+' Punkte. ':''}${s.rec===2?'Neuer Rekord!':mem.best?`Rekord: ${mem.best.pts} Punkte von ${mem.best.n}`:''}</p><div class="list">${r.map(({p,i})=>row(p,i,[esc(p.n),p.pts+' Punkte'])).join('')}</div><ul>${most('ok','Meiste Missionen erfüllt')}${most('fang','Beste Spürnase')}${most('weg','Am häufigsten enttarnt')}</ul><button class="p wide" id="ag">Noch mal</button><button class="wide" id="hm">Zur Startseite</button>`);
+ $('ag').onclick=()=>{begin(s.pl.map(p=>p.n),s.own,s.min)};$('hm').onclick=()=>{title=true;show();scrollTo(0,0)}}
+function begin(n,own,min){S=mem.game=newGame(n,own,min);title=false;actors=[];snd('go');scrollTo(0,0);show()}
+function home(){const c=mem.cfg||{},g=mem.game,open=g&&g.phase!=='end',names=[...(c.n||[])];let min=c.min??20;
+ view(`<h1>Geheime Missionen</h1><p>Alle haben einen geheimen Auftrag. Wer bleibt unentdeckt?</p>${open?`<button class="p wide" id="ct">Weiterspielen (Runde ${g.round+1})</button>`:''}${mem.best?`<p class="mute">Rekord: ${mem.best.pts} Punkte von ${mem.best.n}</p>`:''}
+ <ol><li>Handy herumgeben. Jede Person liest heimlich ihre Mission.</li><li>Mission mitten im Abend erfüllen, ohne dass es jemand merkt.</li><li>Verhält sich jemand komisch? Verdächtigen und die Mission erraten!</li></ol>
+ <form id="f"><label for="nm">Wer spielt mit?<small>3 bis ${MAX} Leute</small></label><div class="add"><input type="text" id="nm" maxlength="18" autocomplete="off" enterkeyhint="done" placeholder="Name"><button type="button" id="ad">Dazu</button></div><div id="chips"></div>
+ <fieldset><legend>Zeit pro Runde</legend><div class="seg">${MINUTEN.map(m=>`<label><input type="radio" name="m" value="${m}" ${m===min?'checked':''}><span>${m?m+' Min.':'Ohne'}</span></label>`).join('')}</div></fieldset>
+ <label for="ow" style="margin-top:20px">Eigene Missionen<small>Freiwillig, eine pro Zeile. {A} wird zu einem Namen aus der Runde.</small></label><textarea id="ow" rows="3" placeholder="Bring {A} dazu, …">${esc((c.own||[]).join('\n'))}</textarea>
+ <p id="err" role="alert"></p><button class="${open?'':'p '}wide">${open?'Neues Spiel starten':'Spiel starten'}</button></form>`);
+ const keep=()=>{mem.cfg={n:names,min:+$('f').m.value,own:[...new Set($('ow').value.split('\n').map(x=>x.trim().slice(0,160)).filter(Boolean))]};save()};
+ const chips=()=>{$('chips').innerHTML=names.map((n,i)=>`<button type="button" data-i="${i}" aria-label="${esc(n)} entfernen">${esc(n)} ✕</button>`).join('');$('chips').querySelectorAll('button').forEach(b=>b.onclick=()=>{names.splice(+b.dataset.i,1);keep();chips()})};
+ const add=()=>{const v=$('nm').value.trim();$('err').textContent='';if(!v)return true;if(names.some(n=>n.toLowerCase()===v.toLowerCase())){$('err').textContent=`${v} ist schon dabei.`;return false}if(names.length>=MAX){$('err').textContent=`Mehr als ${MAX} Leute gehen nicht.`;return false}names.push(v);$('nm').value='';keep();chips();return true};
+ chips();$('ad').onclick=()=>{add();$('nm').focus()};$('nm').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};$('f').onchange=keep;
+ if(open)$('ct').onclick=()=>{S=g;title=false;actors=[];resume();snd('go');scrollTo(0,0);show()};
+ $('f').onsubmit=e=>{e.preventDefault();if(!add())return;if(names.length<3){$('err').textContent='Ihr braucht mindestens drei Leute.';$('nm').focus();return}keep();begin(names,mem.cfg.own,mem.cfg.min)}}
+// Zeit läuft nach der Uhr weiter, auch wenn das Display aus ist. Pause hält sie an.
+function halt(){if(S?.phase==='field'&&S.end&&S.rest==null){S.rest=Math.max(0,S.end-Date.now());save()}}
+function resume(){if(S?.rest!=null){S.end=Date.now()+S.rest;S.rest=null;save()}}
+function clock(){const c=$('clock');if(!c||title||S.phase!=='field')return;if(!S.end){if(c.textContent!=='Läuft')c.textContent='Läuft';return}
+ const sec=Math.max(0,Math.ceil((S.rest??S.end-Date.now())/1000));if(sec===lastSec)return;if(S.rest==null&&sec<=5&&sec>0)snd('tick');lastSec=sec;c.textContent=`${Math.floor(sec/60)}:${String(sec%60).padStart(2,'0')}`;c.classList.toggle('low',sec<=60)}
+function timeUp(){if(title||S.phase!=='field'||!S.end||S.rest!=null||$('sheet').open||Date.now()<S.end)return;finish(S);snd('end');navigator.vibrate?.([300,150,300]);scrollTo(0,0);show()}
+async function lock(){const want=!title&&S.phase==='field'&&!document.hidden;try{if(want&&!wake){wake=await navigator.wakeLock?.request('screen');wake?.addEventListener('release',()=>wake=null)}else if(!want&&wake){wake.release();wake=null}}catch{}}
+document.addEventListener('visibilitychange',()=>{document.activeElement?.blur?.();lock()});
+function label(){$('snd').textContent=mem.mute?'Ton ist aus':'Ton ist an'}
+function pause(){if(title||$('menu').open||$('sheet').open)return;halt();label();$('menu').showModal()}
+$('pause').onclick=pause;$('go').onclick=()=>$('menu').close();$('menu').onclose=()=>{if(!title)resume()};
+$('snd').onclick=()=>{mem.mute=!mem.mute;save();label()};$('quit').onclick=()=>{title=true;$('menu').close();show();scrollTo(0,0)};
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='p'&&!title)pause()});
+let ac;function snd(k){if(mem.mute)return;try{ac??=new(window.AudioContext||window.webkitAudioContext)();ac.resume();const N={tick:[[900,0,.04]],paper:[[300,0,.05],[420,.04,.05]],go:[[196,0,.14],[233,.14,.14],[294,.28,.3]],ok:[[523,0,.1],[659,.1,.1],[784,.2,.25]],no:[[220,0,.18],[155,.18,.35]],end:[[440,0,.25],[330,.3,.25],[440,.6,.25],[330,.9,.5]],win:[[392,0,.15],[523,.15,.15],[659,.3,.15],[784,.45,.5]]}[k];
+ for(const[f,at,d]of N){const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=k==='no'?'sawtooth':'triangle';o.frequency.value=f;g.gain.setValueAtTime(.15,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}}catch{}}
+// ---------- Szene: Party bei Nacht, der Scheinwerfer sucht ----------
+const cv=$('scene'),g=cv.getContext('2d'),H=210;let actors=[],parts=[],shake=0,prev=0;
+function crew(w){const n=title?6:S.pl.length;if(actors.length!==n)actors=Array.from({length:n},(_,i)=>({x:w*(i+.5)/n,y:148+(i*19)%46,to:w*Math.random(),wait:Math.random()*2,walk:0,dir:1}));return actors}
+function burst(i){if(calm||!actors[i])return;const a=actors[i];for(let k=0;k<30;k++)parts.push({x:a.x,y:a.y-45,vx:(Math.random()-.5)*6,vy:-Math.random()*5-1,c:rnd(COL),l:1,r:Math.random()*6})}
+function agent(a,i,t,lit){const st=title?'open':S.pl[i].st,c=COL[i%12],s=a.walk?Math.sin(t/95+i):0,b=calm?0:a.walk?Math.abs(s)*2.5:Math.sin(t/500+i)*.8,out=st==='weg'||st==='miss';
+ g.save();g.translate(a.x,a.y);g.fillStyle='#0007';g.beginPath();g.ellipse(0,1,15,4.5,0,0,7);g.fill();g.translate(0,-b);g.lineCap='round';
+ g.strokeStyle='#0d1716';g.lineWidth=5;g.beginPath();g.moveTo(-4,-14);g.lineTo(-4+s*6,-1);g.moveTo(4,-14);g.lineTo(4-s*6,-1);g.stroke();
+ g.strokeStyle=c;g.lineWidth=5;g.beginPath();g.moveTo(-8,-35);g.lineTo(out?-15:-13-s*3,out?-51:-22);g.moveTo(8,-35);g.lineTo(out?15:13+s*3,out?-51:-22);g.stroke();
+ g.fillStyle=c;g.beginPath();g.moveTo(-8,-40);g.lineTo(8,-40);g.lineTo(12,-11);g.lineTo(-12,-11);g.fill();g.fillStyle='#0003';g.fillRect(-11,-24,22,3);
+ g.fillStyle=['#f0c3a4','#8d5a3c','#c98d66'][i%3];g.beginPath();g.arc(0,-48,8,0,7);g.fill();g.fillStyle='#fff';g.fillRect(a.dir*3-3.5,-50,3,3);g.fillRect(a.dir*3+1,-50,3,3);g.fillStyle='#111';const look=lit?0:a.dir;g.fillRect(a.dir*3-2.5+look*.6,-49.5,1.6,2);g.fillRect(a.dir*3+2+look*.6,-49.5,1.6,2);
+ g.fillStyle=c;g.beginPath();g.moveTo(-9,-38);g.lineTo(0,-34);g.lineTo(9,-38);g.lineTo(8,-44);g.lineTo(0,-39);g.lineTo(-8,-44);g.fill();
+ g.fillStyle='#0b1514';g.beginPath();g.ellipse(0,-54,13,3,0,0,7);g.fill();g.beginPath();g.roundRect(-7.5,-64,15,10,[4,4,0,0]);g.fill();g.fillStyle=c;g.fillRect(-7.5,-57,15,2.5);
+ if(!title){g.fillStyle='#0b1514';g.font='900 12px Figtree,sans-serif';g.textAlign='center';g.fillText([...S.pl[i].n][0].toUpperCase(),0,-14)}
+ if(st==='ok'){g.fillStyle='#f2b632';g.beginPath();for(let k=0;k<10;k++){const r=k%2?4:9,q=k*Math.PI/5-Math.PI/2;g.lineTo(Math.cos(q)*r,-78+Math.sin(q)*r)}g.fill()}
+ else if(out){g.strokeStyle='#ff6f55';g.lineWidth=4;g.beginPath();g.moveTo(-6,-84);g.lineTo(6,-72);g.moveTo(6,-84);g.lineTo(-6,-72);g.stroke()}
+ else if(lit){g.fillStyle='#fff';g.font='900 18px Figtree,sans-serif';g.textAlign='center';g.fillText('!',0,-70)}g.restore()}
+function scene(t){if(cv.hidden)return;const w=cv.clientWidth,d=devicePixelRatio||1,dt=Math.min(.05,(t-prev)/1000);prev=t;if(cv.width!==Math.round(w*d)||cv.height!==Math.round(H*d)){cv.width=Math.round(w*d);cv.height=Math.round(H*d)}
+ g.setTransform(d,0,0,d,0,0);g.fillStyle='#21534c';g.fillRect(0,0,w,H);if(shake>0){g.translate(Math.sin(t/18)*9*shake,0);shake-=.04}
+ g.fillStyle='#1b463f';for(let x=-10;x<w+20;x+=22)g.fillRect(x,0,10,112);
+ for(let x=w/2-Math.ceil(w/260)*130;x<w+60;x+=130){g.fillStyle='#0c2030';g.fillRect(x-28,24,56,62);g.fillStyle='#d8e2c8';g.beginPath();g.arc(x+12,42,5,0,7);g.fill();g.fillStyle='#17394a';for(let k=0;k<4;k++)g.fillRect(x-28+k*14,86-12-(k*17)%23,13,12+(k*17)%23);g.strokeStyle='#c99f55';g.lineWidth=4;g.strokeRect(x-28,24,56,62);g.lineWidth=2;g.beginPath();g.moveTo(x,24);g.lineTo(x,86);g.stroke()}
+ g.fillStyle='#8a5a3a';g.fillRect(-20,112,w+40,H);g.fillStyle='#6b432b';g.fillRect(-20,108,w+40,6);g.strokeStyle='#75492f';g.lineWidth=2;for(let y=124,k=0;y<H;y+=14+k*3,k++){g.beginPath();g.moveTo(-20,y);g.lineTo(w+20,y);g.stroke();for(let x=(k%2)*35-20;x<w+20;x+=70){g.beginPath();g.moveTo(x,y);g.lineTo(x-3,y+14+k*3);g.stroke()}}
+ g.fillStyle='#a33a2e';g.beginPath();g.ellipse(w/2,174,w*.36,27,0,0,7);g.fill();g.strokeStyle='#e0a95a';g.lineWidth=3;g.beginPath();g.ellipse(w/2,174,w*.33,22,0,0,7);g.stroke();
+ for(let k=0;k*24<w+24;k++){const x=k*24,y=9+Math.sin(k*.9)*5;g.fillStyle=COL[k%8];g.globalAlpha=calm?.9:.55+.45*Math.sin(t/400+k*2);g.beginPath();g.arc(x,y,3.5,0,7);g.fill()}g.globalAlpha=1;
+ const bx=w/2+(calm?.3:Math.sin(t/2600))*w*.42,A=crew(w);
+ A.forEach((a,i)=>{a.lit=Math.abs(a.x-bx)<34;a.walk=0;const open=title||S.pl[i].st==='open';if(!calm&&open&&!a.lit){if(a.wait>0)a.wait-=dt;else{const v=a.to-a.x;if(Math.abs(v)<3){a.to=18+Math.random()*(w-36);a.wait=.5+Math.random()*3}else{a.dir=Math.sign(v);a.x+=a.dir*30*dt;a.walk=1}}}a.x=Math.max(16,Math.min(w-16,a.x))});
+ A.map((a,i)=>[a,i]).sort((p,q)=>p[0].y-q[0].y).forEach(([a,i])=>agent(a,i,t,a.lit));
+ g.fillStyle='#04121155';g.fillRect(-20,0,w+40,H);const lg=g.createLinearGradient(0,0,0,H);lg.addColorStop(0,'#fff3b070');lg.addColorStop(1,'#fff3b028');g.fillStyle=lg;g.beginPath();g.moveTo(w/2-5,0);g.lineTo(w/2+5,0);g.lineTo(bx+42,178);g.ellipse(bx,178,42,13,0,0,Math.PI);g.fill();
+ parts=parts.filter(p=>p.l>0);for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.16;p.l-=.014;p.r+=.2;g.save();g.translate(p.x,p.y);g.rotate(p.r);g.globalAlpha=Math.max(0,p.l);g.fillStyle=p.c;g.fillRect(-4,-2,8,5);g.restore()}}
+function loop(t){clock();timeUp();scene(t);requestAnimationFrame(loop)}
+show();requestAnimationFrame(loop);
+</script></body></html>
